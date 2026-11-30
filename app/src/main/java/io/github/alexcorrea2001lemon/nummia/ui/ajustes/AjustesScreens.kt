@@ -387,7 +387,7 @@ fun DatosScreen(vm: AjustesViewModel, snackbar: SnackbarHostState, ir: (String) 
     var pendiente by remember { mutableStateOf<ByteArray?>(null) }
     var protegiendo by remember { mutableStateOf(false) }
     var claveCopia by remember { mutableStateOf<String?>(null) }
-    val nombre = remember { "Nummia_copia_${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())}.nummia" }
+    val nombre = remember { "Sycee_copia_${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())}.nummia" }
 
     val guardar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         if (uri != null) alcance.launch {
@@ -401,7 +401,7 @@ fun DatosScreen(vm: AjustesViewModel, snackbar: SnackbarHostState, ir: (String) 
             snackbar.showSnackbar(if (!ok) "No se pudo guardar la copia" else if (clave != null) "Copia guardada con contraseña" else "Copia guardada")
         }
     }
-    val nombreCsv = remember { "Nummia_${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())}_csv.zip" }
+    val nombreCsv = remember { "Sycee_${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())}_csv.zip" }
     var exportandoCsv by remember { mutableStateOf(false) }
     val guardarCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
         if (uri != null) alcance.launch {

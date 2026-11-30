@@ -75,6 +75,8 @@ class FakeNube : Nube {
 
     override suspend fun borrar(id: String) { archivos.remove(id) }
 
+    override suspend fun renombrar(id: String, nombre: String) { archivos.getValue(id).nombre = nombre }
+
     override suspend fun pestanas(id: String): Map<String, Int> = archivos.getValue(id).pestanas.entries.associate { it.value to it.key }
 
     override suspend fun actualizar(id: String, peticiones: JsonArray) {

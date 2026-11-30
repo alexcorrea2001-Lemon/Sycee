@@ -2,6 +2,13 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.3] - 2026-11-30
+
+### Cambiado
+- La carpeta de Google Drive ahora se llama **Sycee_Datos**. Si ya sincronizabas, la carpeta y las hojas se renombran solas, sin perder datos ni duplicar nada.
+- Las copias de seguridad nuevas se llaman «Sycee_copia_…». Las antiguas se siguen reconociendo y limpiando.
+- Nuevo icono: una moneda con tres barras, que representa mejor las cuentas que la letra N anterior.
+
 ## [3.0.2] - 2026-11-30
 
 ### Cambiado

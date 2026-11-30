@@ -134,6 +134,11 @@ class ApiGoogle(
 
     override suspend fun borrar(id: String) { llamar { it.url("${drive}drive/v3/files/$id").delete() } }
 
+    override suspend fun renombrar(id: String, nombre: String) {
+        val datos = buildJsonObject { put("name", nombre) }
+        llamar { it.url("${drive}drive/v3/files/$id?fields=id").patch(cuerpo(datos)) }
+    }
+
     // ---------------- Sheets
 
     override suspend fun pestanas(id: String): Map<String, Int> =

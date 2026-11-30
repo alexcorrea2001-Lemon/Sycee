@@ -34,7 +34,7 @@ class SincronizadorTest {
     private lateinit var repo: MovimientosRepo
     private lateinit var nube: FakeNube
     private lateinit var s: Sincronizador
-    private val hoja = "Nummia_2030"
+    private val hoja = "Sycee_2030"
 
     @Before fun preparar() = runBlocking {
         db = dbPrueba()
@@ -72,7 +72,18 @@ class SincronizadorTest {
         assertEquals(listOf("G-0001", "G-0002"), gastos().map { texto(it, 0) })
         assertEquals("2.75", texto(gastos()[0], 4))
         // Copia de seguridad del día
-        assertEquals(1, nube.archivos.values.count { it.nombre.startsWith("Nummia_copia_") })
+        assertEquals(1, nube.archivos.values.count { it.nombre.startsWith("Sycee_copia_") })
+    }
+
+    @Test fun laCarpetaAntiguaNummiaSeRenombraSinPerderNada() = runBlocking {
+        // Una cuenta que ya sincronizaba con la app Nummia: su carpeta y sus hojas se renombran, no se duplican.
+        val carpetaVieja = nube.crear("Nummia_Datos", ApiGoogle.CARPETA, null)
+        val hojaVieja = nube.crear("Nummia_2030", ApiGoogle.HOJA, carpetaVieja)
+        hecho()
+        assertEquals(null, nube.archivos.values.firstOrNull { it.nombre == "Nummia_Datos" })
+        assertEquals(carpetaVieja, nube.archivos.values.single { it.nombre == Sincronizador.CARPETA }.id)
+        assertEquals(hojaVieja, nube.archivos.values.single { it.nombre == "Sycee_2030" }.id)
+        assertEquals(1, nube.archivos.values.count { it.mime == ApiGoogle.HOJA })
     }
 
     @Test fun sinCambiosNoSeLeeNiSeEscribe() = runBlocking {

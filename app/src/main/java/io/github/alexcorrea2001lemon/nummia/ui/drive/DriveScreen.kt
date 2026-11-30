@@ -113,7 +113,7 @@ fun DriveScreen(vm: DriveViewModel, snackbar: SnackbarHostState, alVolver: () ->
             Tarjeta {
                 EstadoVacio(
                     Iconos.Nube, "Guarda tus datos en tu Drive",
-                    "Sycee crea en tu Google Drive la carpeta «Nummia_Datos» con una hoja de cálculo por año que también puedes editar desde el ordenador, y guarda copias de seguridad cada día. Solo puede ver los archivos que ella misma crea.",
+                    "Sycee crea en tu Google Drive la carpeta «Sycee_Datos» con una hoja de cálculo por año que también puedes editar desde el ordenador, y guarda copias de seguridad cada día. Solo puede ver los archivos que ella misma crea.",
                     accion = if (conectando) null else "Conectar con Google", alPulsar = vm::conectar,
                 )
                 if (conectando) LinearProgressIndicator(Modifier.fillMaxWidth())

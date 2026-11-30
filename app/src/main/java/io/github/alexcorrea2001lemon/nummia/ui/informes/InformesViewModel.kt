@@ -169,7 +169,7 @@ class InformesViewModel @Inject constructor(
             it.copy(
                 subiendo = null,
                 enDrive = if (ok) it.enDrive + a.nombre else it.enDrive,
-                mensaje = if (ok) "Guardado en tu Drive, en Nummia_Datos/Informes" else "No se pudo guardar en Drive. Comprueba la conexión.",
+                mensaje = if (ok) "Guardado en tu Drive, en Sycee_Datos/Informes" else "No se pudo guardar en Drive. Comprueba la conexión.",
             )
         }
     }

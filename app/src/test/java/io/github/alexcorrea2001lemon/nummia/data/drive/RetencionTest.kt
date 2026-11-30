@@ -9,9 +9,15 @@ import java.time.LocalDateTime
 class RetencionTest {
     @Test fun nombreYFechaVanYVuelven() {
         val f = LocalDateTime.of(2030, 3, 15, 21, 30)
-        assertEquals("Nummia_copia_2030-03-15_21-30.nummia", nombreCopia(f))
+        assertEquals("Sycee_copia_2030-03-15_21-30.nummia", nombreCopia(f))
         assertEquals(f, fechaDeCopia(nombreCopia(f)))
         assertNull(fechaDeCopia("otra cosa.nummia"))
+    }
+
+    @Test fun lasCopiasAntiguasDeNummiaSiguenContando() {
+        // Las copias hechas con la app antes de llamarse Sycee se siguen fechando (y por tanto se limpian).
+        val f = LocalDateTime.of(2030, 3, 15, 21, 30)
+        assertEquals(f, fechaDeCopia("Nummia_copia_2030-03-15_21-30.nummia"))
     }
 
     @Test fun pocasCopiasNoSeBorraNada() {

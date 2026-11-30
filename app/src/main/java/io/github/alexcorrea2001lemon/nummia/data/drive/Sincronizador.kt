@@ -27,7 +27,7 @@ sealed interface ResultadoSync {
 }
 
 /**
- * Sincroniza el móvil con Drive: carpeta `Nummia_Datos`, una hoja por año y copias de seguridad.
+ * Sincroniza el móvil con Drive: carpeta `Sycee_Datos`, una hoja por año y copias de seguridad.
  * Orden seguro: 1) ids de las filas nuevas del ordenador → hoja; 2) cambios → móvil;
  * 3) cambios → hoja; 4) solo entonces se guarda la instantánea. Si algo falla, no se pierde nada.
  */
@@ -122,7 +122,10 @@ class Sincronizador(
 
     private suspend fun carpeta(n: Nube): String {
         sync.meta(Meta.CARPETA)?.let { if (n.modificado(it) != null) return it }
-        val id = n.buscar(CARPETA, null, ApiGoogle.CARPETA).firstOrNull()?.id ?: n.crear(CARPETA, ApiGoogle.CARPETA, null)
+        // Si la cuenta usaba la app con su nombre antiguo, la carpeta se renombra (mismo id: no se duplica).
+        val id = n.buscar(CARPETA, null, ApiGoogle.CARPETA).firstOrNull()?.id
+            ?: n.buscar(CARPETA_ANTIGUA, null, ApiGoogle.CARPETA).firstOrNull()?.let { vieja -> n.renombrar(vieja.id, CARPETA); vieja.id }
+            ?: n.crear(CARPETA, ApiGoogle.CARPETA, null)
         sync.guardarMeta(MetaEntity(Meta.CARPETA, id))
         return id
     }
@@ -131,7 +134,8 @@ class Sincronizador(
     private suspend fun descubrirHojas(n: Nube, carpeta: String): Map<Int, HojaEntity> {
         val conocidas = sync.hojas().associateBy { it.anio }.toMutableMap()
         n.listar("'$carpeta' in parents and mimeType = '${ApiGoogle.HOJA}' and trashed = false").forEach { a ->
-            val anio = Regex("""^Nummia_(\d{4})$""").find(a.nombre)?.groupValues?.get(1)?.toInt() ?: return@forEach
+            val anio = Regex("""^(?:Sycee|Nummia)_(\d{4})$""").find(a.nombre)?.groupValues?.get(1)?.toInt() ?: return@forEach
+            if (a.nombre.startsWith("Nummia_")) runCatching { n.renombrar(a.id, "Sycee_$anio") } // hoja de la versión antigua
             if (conocidas[anio] == null) {
                 conocidas[anio] = HojaEntity(anio, a.id, null).also { sync.guardarHoja(it) }
             }
@@ -140,7 +144,7 @@ class Sincronizador(
     }
 
     private suspend fun crearHoja(n: Nube, carpeta: String, anio: Int): HojaEntity {
-        val id = n.crear("Nummia_$anio", ApiGoogle.HOJA, carpeta)
+        val id = n.crear("Sycee_$anio", ApiGoogle.HOJA, carpeta)
         val h = HojaEntity(anio, id, null).also { sync.guardarHoja(it) } // guardada antes de configurarla: si falla, se termina luego
         configurarHoja(n, id, anio)
         return h
@@ -316,7 +320,7 @@ class Sincronizador(
 
     suspend fun datosVacios(): Boolean = datos.vacia()
 
-    /** Guarda un informe en Nummia_Datos/Informes. Devuelve false si Drive no está conectado. */
+    /** Guarda un informe en Sycee_Datos/Informes. Devuelve false si Drive no está conectado. */
     suspend fun subirInforme(nombre: String, bytes: ByteArray, mime: String): Boolean {
         val correo = correo() ?: return false
         val n = nube(correo)
@@ -327,7 +331,9 @@ class Sincronizador(
     }
 
     companion object {
-        const val CARPETA = "Nummia_Datos"
+        const val CARPETA = "Sycee_Datos"
+        /** Nombre con el que se creó la carpeta antes de llamarse Sycee. */
+        const val CARPETA_ANTIGUA = "Nummia_Datos"
         const val CARPETA_COPIAS = "Copias_de_seguridad"
         const val CARPETA_INFORMES = "Informes"
         private val MESES = listOf("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre")

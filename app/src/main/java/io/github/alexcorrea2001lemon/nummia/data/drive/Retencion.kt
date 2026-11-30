@@ -4,13 +4,13 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.IsoFields
 
-/** «Nummia_copia_2030-03-15_21-30.nummia» */
+/** «Sycee_copia_2030-03-15_21-30.nummia» (las antiguas «Nummia_copia_…» también se reconocen). */
 private val FORMATO = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm")
 
-fun nombreCopia(f: LocalDateTime) = "Nummia_copia_${FORMATO.format(f)}.nummia"
+fun nombreCopia(f: LocalDateTime) = "Sycee_copia_${FORMATO.format(f)}.nummia"
 
 fun fechaDeCopia(nombre: String): LocalDateTime? =
-    Regex("""Nummia_copia_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})""").find(nombre)?.groupValues?.get(1)
+    Regex("""(?:Sycee|Nummia)_copia_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})""").find(nombre)?.groupValues?.get(1)
         ?.let { runCatching { LocalDateTime.parse(it, FORMATO) }.getOrNull() }
 
 /**

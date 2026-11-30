@@ -12,6 +12,8 @@ interface Nube {
     suspend fun subir(nombre: String, padre: String, bytes: ByteArray, mime: String = "application/octet-stream"): String
     suspend fun descargar(id: String): ByteArray
     suspend fun borrar(id: String)
+    /** Cambia el nombre de un archivo o carpeta sin moverlo ni crear otro. */
+    suspend fun renombrar(id: String, nombre: String)
     suspend fun pestanas(id: String): Map<String, Int>
     suspend fun actualizar(id: String, peticiones: JsonArray)
     suspend fun leer(id: String, rangos: List<String>): List<List<List<JsonElement>>>
