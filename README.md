@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/alexcorrea2001-Lemon/Nummia/releases/latest"><b>⬇ Descargar la última versión</b></a> ·
+  <a href="https://github.com/alexcorrea2001-Lemon/Sycee/releases/latest"><b>⬇ Descargar la última versión</b></a> ·
   <a href="CHANGELOG.md">Novedades</a> ·
   <a href="docs/privacidad.md">Privacidad</a>
 </p>
@@ -60,7 +60,7 @@
 
 ## Instalar
 
-1. Abre [la última versión](https://github.com/alexcorrea2001-Lemon/Nummia/releases/latest) desde tu móvil Android (8.0 o posterior).
+1. Abre [la última versión](https://github.com/alexcorrea2001-Lemon/Sycee/releases/latest) desde tu móvil Android (8.0 o posterior).
 2. Descarga el archivo `nummia-vX.Y.Z.apk`.
 3. Ábrelo y permite instalar apps de esa fuente si Android te lo pide.
 

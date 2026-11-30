@@ -1,8 +1,10 @@
-# Nummia — Documento de diseño
+> **Nota (30-11-2026):** la app se llama **Sycee** desde la versión 3.0.2 (antes Nummia). Este documento es el diseño original; los cambios posteriores están en `CHANGELOG.md`. Los nombres técnicos (paquete, base de datos, carpeta de Drive `Sycee_Datos`) se explican en la versión 3.0.3.
+
+# Sycee — Documento de diseño
 
 - **Fecha:** 20/11/2026
 - **Estado:** completo; pendiente de la aprobación final
-- **Repositorio:** https://github.com/alexcorrea2001-Lemon/Nummia (público, licencia MIT)
+- **Repositorio:** https://github.com/alexcorrea2001-Lemon/Sycee (público, licencia MIT)
 
 Las decisiones marcadas con **[decisión técnica]** las ha tomado el desarrollador y el propietario puede cambiarlas. Todo lo demás lo ha decidido el propietario durante la conversación de diseño.
 
@@ -10,7 +12,7 @@ Las decisiones marcadas con **[decisión técnica]** las ha tomado el desarrolla
 
 ## 1. Intención
 
-Nummia sustituye una hoja de Excel anual que el propietario rellena a mano cada mes. Esa hoja tiene 12 bloques mensuales con las columnas Gasto · Precio · Reembolso, el sueldo y un total.
+Sycee sustituye una hoja de Excel anual que el propietario rellena a mano cada mes. Esa hoja tiene 12 bloques mensuales con las columnas Gasto · Precio · Reembolso, el sueldo y un total.
 
 Lo que se busca con la app:
 
@@ -329,7 +331,7 @@ Siempre con `NetworkType.CONNECTED` (o `UNMETERED` si está activado «solo con 
 
 ## 11. Actualizador (desde la v1.0.0)
 
-- **Consulta** `GET https://api.github.com/repos/alexcorrea2001-Lemon/Nummia/releases/latest`:
+- **Consulta** `GET https://api.github.com/repos/alexcorrea2001-Lemon/Sycee/releases/latest`:
   - Una vez al día con WorkManager (con red y batería no baja), o manualmente.
   - Se compara `tag_name` (`vX.Y.Z`) con la versión instalada.
 - **Aviso** con las notas de la versión en español. La descarga va a `cacheDir/updates/`, por defecto solo con Wi-Fi, con progreso.

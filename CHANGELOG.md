@@ -2,6 +2,12 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.4] - 2026-11-30
+
+### Cambiado
+- Los enlaces de la app, la comprobación de actualizaciones y la documentación apuntan al repositorio **Sycee**.
+- El nombre del proyecto y la documentación pública ya usan Sycee.
+
 ## [3.0.3] - 2026-11-30
 
 ### Cambiado

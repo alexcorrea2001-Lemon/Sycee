@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Nummia"
+rootProject.name = "Sycee"
 include(":app")

@@ -51,7 +51,7 @@ class Actualizador(
     private val versionActual: String,
     private val carpeta: File,
     private val api: String = "https://api.github.com/",
-    private val repositorio: String = "alexcorrea2001-Lemon/Nummia",
+    private val repositorio: String = "alexcorrea2001-Lemon/Sycee",
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 

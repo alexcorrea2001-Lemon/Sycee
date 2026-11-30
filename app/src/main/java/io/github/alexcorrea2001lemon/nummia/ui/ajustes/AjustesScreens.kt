@@ -608,11 +608,11 @@ fun AcercaScreen(vm: AjustesViewModel, act: ActualizarViewModel, alVolver: () ->
             OpcionAjuste(Iconos.Codigo, "Licencia", "Código abierto · MIT") { leyendo = TEXTO_LICENCIA }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
             val ctx = LocalContext.current
-            OpcionAjuste(Iconos.Abrir, "Código en GitHub", "Mira cómo está hecha Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia") }
+            OpcionAjuste(Iconos.Abrir, "Código en GitHub", "Mira cómo está hecha Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Sycee") }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
-            OpcionAjuste(Iconos.Info, "Novedades de cada versión", "Qué ha cambiado en Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia/releases") }
+            OpcionAjuste(Iconos.Info, "Novedades de cada versión", "Qué ha cambiado en Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Sycee/releases") }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
-            OpcionAjuste(Iconos.Nota, "Contar un problema o una idea", "Se abre en GitHub") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia/issues") }
+            OpcionAjuste(Iconos.Nota, "Contar un problema o una idea", "Se abre en GitHub") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Sycee/issues") }
         }
     }
 
@@ -626,18 +626,18 @@ fun AcercaScreen(vm: AjustesViewModel, act: ActualizarViewModel, alVolver: () ->
     }
 }
 
-private val TEXTO_PRIVACIDAD = "Privacidad" to """Nummia guarda solo lo que tú escribes: gastos, ingresos, devoluciones, personas y ajustes.
+private val TEXTO_PRIVACIDAD = "Privacidad" to """Sycee guarda solo lo que tú escribes: gastos, ingresos, devoluciones, personas y ajustes.
 
 • Tus datos están en tu móvil, en una base de datos cifrada.
 • No hay servidores propios: tus datos nunca pasan por el desarrollador.
 • Sin anuncios, sin analítica, sin rastreo y sin ubicación.
 • Las copias automáticas de Android están desactivadas para los datos de la app.
 • Internet solo se usa para comprobar si hay una versión nueva (no se envía ningún dato personal).
-• A partir de la versión 1.2.0, si conectas tu Google Drive, Nummia solo podrá ver los archivos que ella misma cree.
+• A partir de la versión 1.2.0, si conectas tu Google Drive, Sycee solo podrá ver los archivos que ella misma cree.
 
 Para borrar todo lo que hay en el móvil, desinstala la app."""
 
-private val TEXTO_LICENCIA = "Licencia" to """Nummia es software libre con licencia MIT.
+private val TEXTO_LICENCIA = "Licencia" to """Sycee es software libre con licencia MIT.
 
 Copyright (c) 2026 alexcorrea2001-Lemon
 
@@ -652,7 +652,7 @@ private fun nombreColor(a: io.github.alexcorrea2001lemon.nummia.data.ajustes.Aju
 }
 
 /**
- * Cómo está Nummia de un vistazo: icono, versión y tres botones.
+ * Cómo está Sycee de un vistazo: icono, versión y tres botones.
  * «Importes» oculta o muestra las cifras al momento; «Bloqueo» y «Avisos» abren su pantalla.
  */
 @Composable

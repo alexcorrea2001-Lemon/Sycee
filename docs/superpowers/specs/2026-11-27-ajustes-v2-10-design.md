@@ -1,7 +1,7 @@
 # v2.10.0 — Tiendas, Personas, Pagos, portada de Ajustes y cursor en el importe
 
 Aprobado por el usuario el 27/11/2026 sobre las maquetas del lienzo
-«Nummia · Rediseño de Ajustes (v2.10)». Datos de las maquetas inventados.
+«Sycee · Rediseño de Ajustes (v2.10)». Datos de las maquetas inventados.
 
 ## Por qué
 Las pantallas funcionaban pero escondían las acciones (casillas para renombrar,
