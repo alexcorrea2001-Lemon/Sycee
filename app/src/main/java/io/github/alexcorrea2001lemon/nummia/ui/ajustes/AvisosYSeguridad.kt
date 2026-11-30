@@ -48,7 +48,7 @@ fun NotificacionesScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
 
     PantallaAjustes("Notificaciones", alVolver) {
         Tarjeta(relleno = false) {
-            OpcionInterruptor(Iconos.Info, "Avisarme", "Nummia no usa internet para esto ni gasta batería: revisa una vez al día y tras cada cambio", a.notificaciones && permitido) { v ->
+            OpcionInterruptor(Iconos.Info, "Avisarme", "Sycee no usa internet para esto ni gasta batería: revisa una vez al día y tras cada cambio", a.notificaciones && permitido) { v ->
                 when {
                     !v -> vm.notificaciones(false)
                     permitido -> vm.notificaciones(true)
@@ -59,7 +59,7 @@ fun NotificacionesScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
         }
         AnimatedVisibility(denegado && !permitido) {
             Tarjeta(fondo = LocalColoresNummia.current.avisoFondo) {
-                Text("Las notificaciones están desactivadas para Nummia en tu móvil.", style = MaterialTheme.typography.bodyMedium)
+                Text("Las notificaciones están desactivadas para Sycee en tu móvil.", style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = {
                     ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
                 }) { Text("Abrir ajustes del móvil") }
@@ -89,7 +89,7 @@ fun SeguridadScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
     PantallaAjustes("Seguridad", alVolver) {
         Tarjeta(relleno = false) {
             OpcionInterruptor(
-                Iconos.Escudo, "Bloquear Nummia",
+                Iconos.Escudo, "Bloquear Sycee",
                 "Pide tu huella, cara o el PIN del móvil al abrir la app y al volver tras un rato fuera",
                 a.bloqueo,
             ) { v ->
@@ -110,19 +110,19 @@ fun SeguridadScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.s)) {
                     BloqueoTras.entries.forEach { t -> FilterChip(selected = a.bloqueoTras == t, onClick = { vm.bloqueoTras(t) }, label = { Text(t.nombre) }) }
                 }
-                NotaAjuste("Es el tiempo que puedes estar fuera de Nummia sin que te pida la identidad al volver.")
+                NotaAjuste("Es el tiempo que puedes estar fuera de Sycee sin que te pida la identidad al volver.")
             }
         }
         TituloAjustes("Privacidad")
         Tarjeta(relleno = false) {
             OpcionInterruptor(
                 Iconos.Ojo, "Ocultar en recientes y capturas",
-                "La vista previa de Nummia sale en blanco al cambiar de app y no se pueden hacer capturas de pantalla",
+                "La vista previa de Sycee sale en blanco al cambiar de app y no se pueden hacer capturas de pantalla",
                 a.ocultarEnRecientes, vm::ocultarEnRecientes,
             )
         }
         Text(
-            "Nummia usa el bloqueo de tu propio móvil: no hay otra contraseña que recordar. Tus datos ya están cifrados en el móvil aunque no actives esto.",
+            "Sycee usa el bloqueo de tu propio móvil: no hay otra contraseña que recordar. Tus datos ya están cifrados en el móvil aunque no actives esto.",
             style = MaterialTheme.typography.bodySmall, color = LocalColoresNummia.current.textoSuave,
         )
     }

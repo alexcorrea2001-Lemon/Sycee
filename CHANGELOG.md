@@ -1,6 +1,11 @@
-# Novedades de Nummia
+# Novedades de Sycee
 
-Todas las versiones de Nummia, de la más nueva a la más antigua.
+Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
+
+## [3.0.2] - 2026-11-30
+
+### Cambiado
+- La app se llama ahora **Sycee**. Antes se llamaba Nummia. Tus datos, copias de seguridad y la carpeta de Google Drive no cambian.
 
 ## [3.0.1] - 2026-11-27
 

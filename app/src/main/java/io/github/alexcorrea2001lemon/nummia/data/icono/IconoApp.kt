@@ -73,7 +73,7 @@ object IconoApp {
         val (fondo, arte) = recursoIcono(logo, color)
         listOf(fondo, arte).forEach { id -> ContextCompat.getDrawable(context, id)?.apply { setBounds(0, 0, lado, lado); draw(lienzo) } }
         val info = ShortcutInfoCompat.Builder(context, "nummia_${logo.name}_${color.name}".lowercase())
-            .setShortLabel("Nummia")
+            .setShortLabel("Sycee")
             .setIcon(IconCompat.createWithAdaptiveBitmap(mapa))
             .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             .build()

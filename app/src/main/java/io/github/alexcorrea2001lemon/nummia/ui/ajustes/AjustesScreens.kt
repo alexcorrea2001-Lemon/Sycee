@@ -122,12 +122,12 @@ fun AjustesScreen(vm: AjustesViewModel, alVolver: () -> Unit, ir: (String) -> Un
         EntradaAjuste("Aspecto", Iconos.Paleta, "Apariencia", "${a.tema.nombre} · ${nombreColor(a)} · letra ${a.letra.nombre.lowercase()}", R.APARIENCIA, "oscuro claro amoled color icono letra tamaño tema"),
         EntradaAjuste("Seguridad y avisos", Iconos.Escudo, "Seguridad", if (a.bloqueo) "Bloqueo activado · pide la huella tras ${a.bloqueoTras.nombre.lowercase()}" else "Bloqueo con huella o PIN · modo discreto", R.SEGURIDAD, "huella pin bloqueo discreto ocultar privacidad"),
         EntradaAjuste("Seguridad y avisos", Iconos.Info, "Notificaciones", if (a.notificaciones) "Activadas" else "Sueldo, pagos del día y presupuestos", R.NOTIFICACIONES, "avisos alertas recordatorio"),
-        EntradaAjuste("Nummia", Iconos.Info, "Acerca de Nummia", "Versión ${BuildConfig.VERSION_NAME} · actualizaciones", R.ACERCA, "version actualizar actualizacion privacidad licencia codigo"),
+        EntradaAjuste("Sycee", Iconos.Info, "Acerca de Sycee", "Versión ${BuildConfig.VERSION_NAME} · actualizaciones", R.ACERCA, "version actualizar actualizacion privacidad licencia codigo"),
     )
     PantallaAjustes("Ajustes", alVolver) {
         a.versionDisponible?.takeIf { esMasNueva(it, BuildConfig.VERSION_NAME) }?.let { v ->
             Tarjeta(fondo = MaterialTheme.colorScheme.primaryContainer) {
-                Text("Nummia $v está disponible", fontWeight = FontWeight.SemiBold)
+                Text("Sycee $v está disponible", fontWeight = FontWeight.SemiBold)
                 Button(onClick = { ir(R.ACERCA) }) { Text("Ver la actualización") }
             }
         }
@@ -208,7 +208,7 @@ fun SueldoScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
         Tarjeta {
             Text("Cómo funciona", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             listOf(
-                "A final de mes, Nummia lo apunta como «previsto». Aún no cuenta en tus números.",
+                "A final de mes, Sycee lo apunta como «previsto». Aún no cuenta en tus números.",
                 "Te avisa (si tienes los avisos activados) y lo verás en Inicio, en «Pendientes».",
                 "Lo confirmas con el día y el importe reales. Desde ese momento cuenta.",
             ).forEachIndexed { n, paso ->
@@ -479,7 +479,7 @@ fun DatosScreen(vm: AjustesViewModel, snackbar: SnackbarHostState, ir: (String) 
             title = { Text("¿Restaurar esta copia?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Espacio.m)) {
-                    Text("Tus datos actuales se sustituirán por los del archivo. Antes, Nummia guardará una copia de lo que tienes ahora en el móvil.")
+                    Text("Tus datos actuales se sustituirán por los del archivo. Antes, Sycee guardará una copia de lo que tienes ahora en el móvil.")
                     if (cifrada) {
                         CampoContrasena(clave, { clave = it; error = null }, "Contraseña de la copia", error)
                     }
@@ -560,10 +560,10 @@ fun AcercaScreen(vm: AjustesViewModel, act: ActualizarViewModel, alVolver: () ->
     val a by vm.ajustes.collectAsStateWithLifecycle()
     val e by act.estado.collectAsStateWithLifecycle()
     var leyendo by remember { mutableStateOf<Pair<String, String>?>(null) }
-    PantallaAjustes("Acerca de Nummia", alVolver) {
+    PantallaAjustes("Acerca de Sycee", alVolver) {
         Column(Modifier.fillMaxWidth().padding(vertical = Espacio.l), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Espacio.s)) {
-            ImagenLogo(a.iconoLogo, a.iconoColor, Modifier.size(88.dp), "Icono de Nummia")
-            Text("Nummia", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            ImagenLogo(a.iconoLogo, a.iconoColor, Modifier.size(88.dp), "Icono de Sycee")
+            Text("Sycee", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Versión ${BuildConfig.VERSION_NAME}", color = LocalColoresNummia.current.textoSuave)
         }
         Tarjeta {
@@ -574,14 +574,14 @@ fun AcercaScreen(vm: AjustesViewModel, act: ActualizarViewModel, alVolver: () ->
                 EstadoPantallaActualizar.AlDia -> Text("Tienes la última versión.", color = LocalColoresNummia.current.ingreso)
                 is EstadoPantallaActualizar.Error -> Text(s.mensaje, color = LocalColoresNummia.current.aviso)
                 is EstadoPantallaActualizar.Disponible -> {
-                    Text("Nummia ${s.etiqueta} disponible", fontWeight = FontWeight.SemiBold)
+                    Text("Sycee ${s.etiqueta} disponible", fontWeight = FontWeight.SemiBold)
                     if (s.notas.isNotBlank()) Text(s.notas.take(1200), style = MaterialTheme.typography.bodySmall, color = LocalColoresNummia.current.textoSuave)
                 }
                 is EstadoPantallaActualizar.Descargando -> {
                     Text("Descargando… ${(s.progreso * 100).toInt()} %")
                     LinearProgressIndicator(progress = { s.progreso }, modifier = Modifier.fillMaxWidth())
                 }
-                EstadoPantallaActualizar.NecesitaPermiso -> Text("Para instalar, permite a Nummia instalar apps. Solo hay que hacerlo una vez.", color = LocalColoresNummia.current.aviso)
+                EstadoPantallaActualizar.NecesitaPermiso -> Text("Para instalar, permite a Sycee instalar apps. Solo hay que hacerlo una vez.", color = LocalColoresNummia.current.aviso)
                 EstadoPantallaActualizar.Instalando -> Text("Instalando… La app se reiniciará al terminar.")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Espacio.s)) {
@@ -608,9 +608,9 @@ fun AcercaScreen(vm: AjustesViewModel, act: ActualizarViewModel, alVolver: () ->
             OpcionAjuste(Iconos.Codigo, "Licencia", "Código abierto · MIT") { leyendo = TEXTO_LICENCIA }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
             val ctx = LocalContext.current
-            OpcionAjuste(Iconos.Abrir, "Código en GitHub", "Mira cómo está hecha Nummia") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia") }
+            OpcionAjuste(Iconos.Abrir, "Código en GitHub", "Mira cómo está hecha Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia") }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
-            OpcionAjuste(Iconos.Info, "Novedades de cada versión", "Qué ha cambiado en Nummia") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia/releases") }
+            OpcionAjuste(Iconos.Info, "Novedades de cada versión", "Qué ha cambiado en Sycee") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia/releases") }
             HorizontalDivider(color = LocalColoresNummia.current.borde)
             OpcionAjuste(Iconos.Nota, "Contar un problema o una idea", "Se abre en GitHub") { abrirEnlace(ctx, "https://github.com/alexcorrea2001-Lemon/Nummia/issues") }
         }
@@ -663,7 +663,7 @@ private fun ResumenAjustes(a: io.github.alexcorrea2001lemon.nummia.data.ajustes.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.l)) {
             ImagenLogo(a.iconoLogo, a.iconoColor, Modifier.size(56.dp))
             Column(Modifier.weight(1f)) {
-                Text("Nummia", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Sycee", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Versión ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
             }
         }

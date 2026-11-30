@@ -83,8 +83,8 @@ jobs:
           echo "Tamaño: $TAM bytes"
           test "$TAM" -lt 10485760 || { echo "::error::El APK pesa más de 10 MB ($TAM bytes)"; exit 1; }
           mkdir -p salida
-          cp "$APK" "salida/nummia-${{ steps.v.outputs.etiqueta }}.apk"
-          (cd salida && sha256sum "nummia-${{ steps.v.outputs.etiqueta }}.apk" > "nummia-${{ steps.v.outputs.etiqueta }}.apk.sha256")
+          cp "$APK" "salida/sycee-${{ steps.v.outputs.etiqueta }}.apk"
+          (cd salida && sha256sum "sycee-${{ steps.v.outputs.etiqueta }}.apk" > "nummia-${{ steps.v.outputs.etiqueta }}.apk.sha256")
           cat salida/*.sha256
 
       - name: Notas de la versión
@@ -101,12 +101,12 @@ jobs:
         with:
           tag_name: ${{ steps.v.outputs.etiqueta }}
           target_commitish: ${{ github.sha }}
-          name: Nummia ${{ steps.v.outputs.etiqueta }}
+          name: Sycee ${{ steps.v.outputs.etiqueta }}
           body_path: notas.md
           make_latest: true
           files: |
-            salida/nummia-${{ steps.v.outputs.etiqueta }}.apk
-            salida/nummia-${{ steps.v.outputs.etiqueta }}.apk.sha256
+            salida/sycee-${{ steps.v.outputs.etiqueta }}.apk
+            salida/sycee-${{ steps.v.outputs.etiqueta }}.apk.sha256
 
       - name: Informe de errores
         if: failure()

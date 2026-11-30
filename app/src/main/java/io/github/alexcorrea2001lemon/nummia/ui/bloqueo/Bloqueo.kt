@@ -63,7 +63,7 @@ object Bloqueo {
             },
         )
         prompt.authenticate(
-            BiometricPrompt.PromptInfo.Builder().setTitle(titulo).setSubtitle("Nummia").setAllowedAuthenticators(AUTENTICADORES).build(),
+            BiometricPrompt.PromptInfo.Builder().setTitle(titulo).setSubtitle("Sycee").setAllowedAuthenticators(AUTENTICADORES).build(),
         )
     }
 }
@@ -92,7 +92,7 @@ object Cerrojo {
 fun PantallaBloqueo(logo: Logo, color: Acento) {
     val actividad = LocalContext.current.actividad()
     var error by remember { mutableStateOf("") }
-    fun pedir() = actividad?.let { Bloqueo.pedir(it, "Desbloquear Nummia", alConseguir = { Cerrojo.desbloquear() }, alFallar = { m -> error = m }) }
+    fun pedir() = actividad?.let { Bloqueo.pedir(it, "Desbloquear Sycee", alConseguir = { Cerrojo.desbloquear() }, alFallar = { m -> error = m }) }
     LaunchedEffect(Unit) { pedir() }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -100,8 +100,8 @@ fun PantallaBloqueo(logo: Logo, color: Acento) {
             verticalArrangement = Arrangement.spacedBy(Espacio.l, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ImagenLogo(logo, color, Modifier.size(88.dp), "Nummia")
-            Text("Nummia está bloqueada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            ImagenLogo(logo, color, Modifier.size(88.dp), "Sycee")
+            Text("Sycee está bloqueada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             if (error.isNotEmpty()) Text(error, color = LocalColoresNummia.current.aviso, textAlign = TextAlign.Center)
             Button(onClick = { error = ""; pedir() }) { Text("Desbloquear") }
         }

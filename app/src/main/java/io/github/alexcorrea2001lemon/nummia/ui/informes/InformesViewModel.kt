@@ -101,7 +101,7 @@ class InformesViewModel @Inject constructor(
                     Formato.PDF -> GeneradorPdf().generar(inf, generado)
                     Formato.EXCEL -> EscritorXlsx.escribir(hojasDeInforme(inf))
                 }
-                val base = "Nummia_${titulo}_${inf.periodo}".replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
+                val base = "Sycee_${titulo}_${inf.periodo}".replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
                 val sello = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").format(LocalDateTime.now())
                 dir.mkdirs()
                 val f = File(dir, "${base}_$sello.${formato.extension}")

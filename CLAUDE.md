@@ -1,4 +1,4 @@
-# Nummia — Instrucciones del proyecto
+# Sycee (antes Nummia) — Instrucciones del proyecto
 
 App Android de finanzas personales. Diseño completo en `docs/superpowers/specs/2026-11-20-nummia-design.md`.
 

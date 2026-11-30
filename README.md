@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/portada.svg" alt="Nummia: tus cuentas personales, sin hojas de cálculo" width="100%">
+  <img src="docs/img/portada.svg" alt="Sycee: tus cuentas personales, sin hojas de cálculo" width="100%">
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
   <a href="docs/privacidad.md">Privacidad</a>
 </p>
 
-**Nummia** es una app Android para apuntar gastos, ingresos, sueldos y devoluciones, y saber de verdad cuánto gastas y cuánto ahorras. Sin servidores, sin anuncios y sin rastreo: tus datos están en tu móvil y, si quieres, en tu propio Google Drive.
+**Sycee** es una app Android para apuntar gastos, ingresos, sueldos y devoluciones, y saber de verdad cuánto gastas y cuánto ahorras. Sin servidores, sin anuncios y sin rastreo: tus datos están en tu móvil y, si quieres, en tu propio Google Drive.
 
 <p align="center">
   <img src="docs/img/inicio.svg" alt="Inicio: balance del mes, pendientes y últimos movimientos" width="24%">
@@ -30,7 +30,7 @@
 
 ### Devoluciones y lo que te deben
 - **Varias devoluciones por gasto**, aunque te devuelvan más de lo que pagaste.
-- **Pago para otra persona**: marcas «me lo devuelven» y Nummia te lo recuerda en **Te deben**, agrupado por persona, con «Me lo ha pagado todo».
+- **Pago para otra persona**: marcas «me lo devuelven» y Sycee te lo recuerda en **Te deben**, agrupado por persona, con «Me lo ha pagado todo».
 
 ### Ver y entender tu dinero
 - **Inicio**: balance del mes animado, lo ahorrado en el año, lo pendiente y lo último. En tablets y plegables, en dos columnas.
@@ -44,7 +44,7 @@
 ### Tus datos, siempre tuyos
 - **Base de datos cifrada** y **bloqueo** con huella, cara o PIN.
 - **Modo discreto**: oculta los importes. Para verlos un momento, mantén pulsado el balance y pon tu huella.
-- **Tu Drive**: sincroniza con una hoja de cálculo en tu propio Google Drive que puedes editar desde el ordenador. Nummia te dice qué llegó del ordenador en cada sincronización y guarda copias de seguridad diarias.
+- **Tu Drive**: sincroniza con una hoja de cálculo en tu propio Google Drive que puedes editar desde el ordenador. Sycee te dice qué llegó del ordenador en cada sincronización y guarda copias de seguridad diarias.
 - **Importar tu Excel** de cuentas, **exportar todo a CSV**, **copia en archivo** `.nummia` y **papelera** de 30 días.
 - Si no tienes Drive conectado, **una vez al mes te recuerda** hacer una copia.
 
@@ -68,7 +68,7 @@ Las siguientes versiones se instalan desde la propia app: **Ajustes → Acerca d
 
 ## Privacidad
 
-Lee la [política de privacidad](docs/privacidad.md). En resumen, tus datos solo están en tu móvil y, si lo conectas, en tu propio Google Drive. Nummia no tiene servidores, ni anuncios, ni analítica.
+Lee la [política de privacidad](docs/privacidad.md). En resumen, tus datos solo están en tu móvil y, si lo conectas, en tu propio Google Drive. Sycee no tiene servidores, ni anuncios, ni analítica.
 
 ## Compilar tu propia copia
 

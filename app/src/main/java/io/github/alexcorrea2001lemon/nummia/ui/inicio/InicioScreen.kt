@@ -144,7 +144,7 @@ fun InicioScreen(
                 EstadoVacio(
                     Iconos.Bolsa,
                     "Empieza ${if (e.esMesActual) "tu mes" else nombreMesMinuscula(e.mes)}",
-                    "Apunta un gasto o un ingreso y Nummia hará las cuentas por ti.",
+                    "Apunta un gasto o un ingreso y Sycee hará las cuentas por ti.",
                     accion = "Añadir gasto",
                     alPulsar = alAnadirGasto,
                 )

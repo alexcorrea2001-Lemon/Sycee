@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nummia</string>
+    <string name="app_name">Sycee</string>
     <string name="atajo_gasto">Nuevo gasto</string>
     <string name="atajo_ingreso">Nuevo ingreso</string>
     <string name="widget_nombre">Balance del mes</string>

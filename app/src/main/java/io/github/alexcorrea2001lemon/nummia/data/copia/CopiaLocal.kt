@@ -106,11 +106,11 @@ class CopiaLocal @Inject constructor(private val db: NummiaDb) {
         val texto = try {
             GZIPInputStream(ByteArrayInputStream(gz)).use { it.readBytes().toString(Charsets.UTF_8) }
         } catch (e: Exception) {
-            throw CopiaInvalida("El archivo no es una copia de Nummia.")
+            throw CopiaInvalida("El archivo no es una copia de Sycee.")
         }
         val c = try { json.decodeFromString(Copia.serializer(), texto) } catch (e: Exception) { throw CopiaInvalida("La copia está dañada.") }
-        if (c.formato != "nummia") throw CopiaInvalida("El archivo no es una copia de Nummia.")
-        if (c.version > Copia.VERSION) throw CopiaInvalida("La copia es de una versión más nueva de Nummia. Actualiza la app.")
+        if (c.formato != "nummia") throw CopiaInvalida("El archivo no es una copia de Sycee.")
+        if (c.version > Copia.VERSION) throw CopiaInvalida("La copia es de una versión más nueva de Sycee. Actualiza la app.")
         return c
     }
 

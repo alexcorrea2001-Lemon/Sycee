@@ -238,7 +238,7 @@ fun AparienciaScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
             }
             Text("Color del icono (independiente del de la app): ${a.iconoColor.nombre}", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
             SelectorColores(seleccionado = a.iconoColor, alElegir = { vm.icono(a.iconoLogo, it) })
-            Text("El icono cambiará en tu pantalla de inicio al salir de Nummia.", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
+            Text("El icono cambiará en tu pantalla de inicio al salir de Sycee.", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
             val ctx = LocalContext.current
             if (IconoApp.puedeAnclar(ctx)) {
                 Text(

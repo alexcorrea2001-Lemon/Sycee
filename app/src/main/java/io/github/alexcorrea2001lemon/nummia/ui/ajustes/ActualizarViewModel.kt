@@ -79,7 +79,7 @@ class ActualizarViewModel @Inject constructor(
                 val firmaOk = withContext(Dispatchers.IO) { Instalador.mismaFirma(context, apk) }
                 if (!firmaOk) {
                     apk.delete()
-                    _estado.value = EstadoPantallaActualizar.Error("La actualización no está firmada por Nummia. No se instalará.")
+                    _estado.value = EstadoPantallaActualizar.Error("La actualización no está firmada por Sycee. No se instalará.")
                 } else {
                     _estado.value = EstadoPantallaActualizar.Instalando
                     // Antes de instalar, copia de seguridad en Drive (si está conectado). Máximo 20 s.

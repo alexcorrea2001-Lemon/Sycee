@@ -36,7 +36,7 @@ class GeneradorPdf(private val acento: Int = 0xFF7C5CD6.toInt()) {
 
     fun generar(inf: Informe, generado: String): ByteArray {
         doc = PdfDocument()
-        pie = "Nummia · ${inf.titulo} · $generado"
+        pie = "Sycee · ${inf.titulo} · $generado"
         numero = 0
         nuevaPagina()
         c.drawText(inf.titulo, margen, y + 18, titulo)
