@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nummia_fondo">#FF0B0A10</color>
+    <color name="sycee_fondo">#FF0B0A10</color>
     <color name="icono_fondo">#FF15111F</color>
     <color name="icono_violeta">#FFA78BFA</color>
 </resources>

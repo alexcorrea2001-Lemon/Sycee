@@ -2,6 +2,17 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.5] - 2026-12-01
+
+### Cambiado
+- Todo el nombre de la app pasa a Sycee, también el identificador interno del paquete. Por eso **Sycee es una app distinta** de Nummia: no se actualiza encima. Para pasar tus datos:
+  1. En Nummia, haz una copia de seguridad desde su pantalla de datos.
+  2. Instala Sycee.
+  3. En Sycee, restaura esa copia. Las copias antiguas `.nummia` (también las cifradas con contraseña) se siguen abriendo.
+  4. Desinstala Nummia.
+- Las copias nuevas se guardan como `.sycee` y las cifradas empiezan por «SYCEE-CIFRADA-1».
+- Los archivos internos de la app (base de datos, APK descargado y accesos directos del icono) usan el nombre Sycee.
+
 ## [3.0.4] - 2026-11-30
 
 ### Cambiado

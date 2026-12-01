@@ -10,16 +10,16 @@ plugins {
 // Versión: MAYOR.MENOR.CORRECCIÓN → versionCode = MAYOR*10000 + MENOR*100 + CORRECCIÓN
 val versionMayor = 3
 val versionMenor = 0
-val versionCorreccion = 4
+val versionCorreccion = 5
 
 android {
-    namespace = "io.github.alexcorrea2001lemon.nummia"
+    namespace = "io.github.alexcorrea2001lemon.sycee"
     compileSdk = 35
 
     defaultConfig {
         // La app está en español: se quitan las traducciones de las bibliotecas (el APK pesa menos).
         resourceConfigurations += listOf("es")
-        applicationId = "io.github.alexcorrea2001lemon.nummia"
+        applicationId = "io.github.alexcorrea2001lemon.sycee"
         minSdk = 26
         targetSdk = 35
         versionCode = versionMayor * 10000 + versionMenor * 100 + versionCorreccion
@@ -29,14 +29,14 @@ android {
     }
 
     // La firma llega SOLO desde variables de entorno (secretos de GitHub). Nunca desde el repositorio.
-    val keystorePath = System.getenv("NUMMIA_KEYSTORE_PATH")
+    val keystorePath = System.getenv("SYCEE_KEYSTORE_PATH")
     signingConfigs {
         if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("NUMMIA_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("NUMMIA_KEY_ALIAS")
-                keyPassword = System.getenv("NUMMIA_KEY_PASSWORD")
+                storePassword = System.getenv("SYCEE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SYCEE_KEY_ALIAS")
+                keyPassword = System.getenv("SYCEE_KEY_PASSWORD")
                 enableV2Signing = true
                 enableV3Signing = true
             }

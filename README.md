@@ -45,7 +45,7 @@
 - **Base de datos cifrada** y **bloqueo** con huella, cara o PIN.
 - **Modo discreto**: oculta los importes. Para verlos un momento, mantén pulsado el balance y pon tu huella.
 - **Tu Drive**: sincroniza con una hoja de cálculo en tu propio Google Drive que puedes editar desde el ordenador. Sycee te dice qué llegó del ordenador en cada sincronización y guarda copias de seguridad diarias.
-- **Importar tu Excel** de cuentas, **exportar todo a CSV**, **copia en archivo** `.nummia` y **papelera** de 30 días.
+- **Importar tu Excel** de cuentas, **exportar todo a CSV**, **copia en archivo** `.sycee` y **papelera** de 30 días.
 - Si no tienes Drive conectado, **una vez al mes te recuerda** hacer una copia.
 
 ### A tu gusto
@@ -61,7 +61,7 @@
 ## Instalar
 
 1. Abre [la última versión](https://github.com/alexcorrea2001-Lemon/Sycee/releases/latest) desde tu móvil Android (8.0 o posterior).
-2. Descarga el archivo `nummia-vX.Y.Z.apk`.
+2. Descarga el archivo `sycee-vX.Y.Z.apk`.
 3. Ábrelo y permite instalar apps de esa fuente si Android te lo pide.
 
 Las siguientes versiones se instalan desde la propia app: **Ajustes → Acerca de → Buscar actualizaciones**.
@@ -78,7 +78,7 @@ Necesitas Android Studio o JDK 17 y el SDK de Android.
 ./gradlew assembleDebug
 ```
 
-El APK queda en `app/build/outputs/apk/debug/`. Para la versión firmada, define las variables de entorno `NUMMIA_KEYSTORE_PATH`, `NUMMIA_KEYSTORE_PASSWORD`, `NUMMIA_KEY_ALIAS` y `NUMMIA_KEY_PASSWORD` y ejecuta `./gradlew assembleRelease`. **Nunca subas tu keystore ni sus contraseñas al repositorio.**
+El APK queda en `app/build/outputs/apk/debug/`. Para la versión firmada, define las variables de entorno `SYCEE_KEYSTORE_PATH`, `SYCEE_KEYSTORE_PASSWORD`, `SYCEE_KEY_ALIAS` y `SYCEE_KEY_PASSWORD` y ejecuta `./gradlew assembleRelease`. **Nunca subas tu keystore ni sus contraseñas al repositorio.**
 
 Para usar Google Drive en tu propia copia necesitas tu propio proyecto de Google Cloud, con las API de Drive y Sheets activadas y un ID de cliente OAuth de Android para tu nombre de paquete y tu firma.
 
@@ -86,7 +86,7 @@ Para usar Google Drive en tu propia copia necesitas tu propio proyecto de Google
 
 ## Documentación del proyecto
 
-- [Diseño](docs/superpowers/specs/2026-11-20-nummia-design.md)
+- [Diseño](docs/superpowers/specs/2026-11-20-sycee-design.md)
 - [Novedades](CHANGELOG.md)
 
 ## Licencia

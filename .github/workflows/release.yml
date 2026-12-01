@@ -56,15 +56,15 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "::error::Falta el secreto KEYSTORE_BASE64"; exit 1; }
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nummia.jks"
-          echo "NUMMIA_KEYSTORE_PATH=$RUNNER_TEMP/nummia.jks" >> "$GITHUB_ENV"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/sycee.jks"
+          echo "SYCEE_KEYSTORE_PATH=$RUNNER_TEMP/sycee.jks" >> "$GITHUB_ENV"
 
       - name: Pruebas y APK firmado
         if: steps.v.outputs.publicar == 'true'
         env:
-          NUMMIA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          NUMMIA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          NUMMIA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SYCEE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SYCEE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SYCEE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
           # Un reintento si falla: a veces una descarga de GitHub (p. ej. Robolectric) se corta.
@@ -83,8 +83,8 @@ jobs:
           echo "Tamaño: $TAM bytes"
           test "$TAM" -lt 10485760 || { echo "::error::El APK pesa más de 10 MB ($TAM bytes)"; exit 1; }
           mkdir -p salida
-          cp "$APK" "salida/nummia-${{ steps.v.outputs.etiqueta }}.apk"
-          (cd salida && sha256sum "nummia-${{ steps.v.outputs.etiqueta }}.apk" > "nummia-${{ steps.v.outputs.etiqueta }}.apk.sha256")
+          cp "$APK" "salida/sycee-${{ steps.v.outputs.etiqueta }}.apk"
+          (cd salida && sha256sum "sycee-${{ steps.v.outputs.etiqueta }}.apk" > "sycee-${{ steps.v.outputs.etiqueta }}.apk.sha256")
           cat salida/*.sha256
 
       - name: Notas de la versión
@@ -105,8 +105,8 @@ jobs:
           body_path: notas.md
           make_latest: true
           files: |
-            salida/nummia-${{ steps.v.outputs.etiqueta }}.apk
-            salida/nummia-${{ steps.v.outputs.etiqueta }}.apk.sha256
+            salida/sycee-${{ steps.v.outputs.etiqueta }}.apk
+            salida/sycee-${{ steps.v.outputs.etiqueta }}.apk.sha256
 
       - name: Informe de errores
         if: failure()

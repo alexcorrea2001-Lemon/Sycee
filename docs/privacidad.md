@@ -10,7 +10,7 @@ Solo los que tú escribes: gastos, ingresos, reembolsos, personas y ajustes.
 ## Dónde se guardan
 - **En tu móvil**, en una base de datos **cifrada**. La clave está protegida por el almacén de claves seguro de Android.
 - **En tu Google Drive**, solo si conectas tu cuenta. Sycee únicamente puede ver y modificar los archivos que ella misma crea en tu Drive (permiso `drive.file`); no puede ver el resto de tu Drive.
-- **En los archivos de copia** (`.nummia`) que tú decidas guardar.
+- **En los archivos de copia** (`.sycee`) que tú decidas guardar.
 
 ## Qué NO hace
 - No tiene servidores propios: tus datos nunca pasan por el desarrollador.

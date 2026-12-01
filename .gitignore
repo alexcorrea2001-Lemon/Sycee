@@ -26,5 +26,5 @@ google-services.json
 # Datos reales del usuario: NUNCA subir
 *.xlsx
 *.xls
-*.nummia
+*.sycee
 !app/src/test/resources/**/*.xlsx
