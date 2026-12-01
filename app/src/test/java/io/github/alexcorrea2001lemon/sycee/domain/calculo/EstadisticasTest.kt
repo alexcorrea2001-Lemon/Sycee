@@ -56,6 +56,17 @@ class EstadisticasTest {
         assertTrue(acc.zipWithNext().all { (x, y) -> y >= x })
     }
 
+    @Test fun elAcumuladoDelMesActualSoloLlegaAHoy() {
+        val gs = listOf(g("a", d(12, 1), 3500))
+        val acc = acumuladoHastaHoy(YearMonth.of(2030, 12), gs, emptyList(), LocalDate.of(2030, 12, 1))
+        assertEquals(1, acc.size)
+        assertEquals(3500L, acc.last())
+    }
+
+    @Test fun unMesPasadoVaCompletoAunqueHoySeaOtro() {
+        assertEquals(30, acumuladoHastaHoy(YearMonth.of(2030, 4), emptyList(), emptyList(), LocalDate.of(2030, 12, 1)).size)
+    }
+
     @Test fun acumuladoDeMesesDe30y31() {
         assertEquals(30, acumuladoDiario(YearMonth.of(2030, 4), emptyList(), emptyList()).size)
         assertEquals(31, acumuladoDiario(YearMonth.of(2030, 5), emptyList(), emptyList()).size)

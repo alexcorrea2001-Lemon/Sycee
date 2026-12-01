@@ -64,6 +64,12 @@ fun acumuladoDiario(ym: YearMonth, gastos: List<MovGasto>, reembolsos: List<MovR
     return porDia.map { suma += it; suma }
 }
 
+/** Como [acumuladoDiario], pero el mes en curso solo llega hasta [hoy]: los días que faltan no se dibujan. */
+fun acumuladoHastaHoy(ym: YearMonth, gastos: List<MovGasto>, reembolsos: List<MovReembolso>, hoy: LocalDate): List<Long> {
+    val completo = acumuladoDiario(ym, gastos, reembolsos)
+    return if (YearMonth.from(hoy) == ym) completo.take(hoy.dayOfMonth) else completo
+}
+
 /** «Cafetería» y «cafeteria» son la misma clave. */
 fun claveTexto(s: String): String =
     Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()

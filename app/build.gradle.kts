@@ -10,7 +10,7 @@ plugins {
 // Versión: MAYOR.MENOR.CORRECCIÓN → versionCode = MAYOR*10000 + MENOR*100 + CORRECCIÓN
 val versionMayor = 3
 val versionMenor = 0
-val versionCorreccion = 5
+val versionCorreccion = 6
 
 android {
     namespace = "io.github.alexcorrea2001lemon.sycee"

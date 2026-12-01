@@ -2,6 +2,11 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.6] - 2026-12-01
+
+### Corregido
+- En «Gasto acumulado», el mes en curso ya no dibuja los días que todavía no han llegado: la línea termina hoy.
+
 ## [3.0.5] - 2026-12-01
 
 ### Cambiado

@@ -17,6 +17,7 @@ import io.github.alexcorrea2001lemon.sycee.domain.calculo.Resumen
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.ResumenAnual
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.TipoIngreso
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.acumuladoDiario
+import io.github.alexcorrea2001lemon.sycee.domain.calculo.acumuladoHastaHoy
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.claveTexto
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.CifrasMes
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.cifrasMes
@@ -114,7 +115,7 @@ class EstadisticasViewModel @Inject constructor(
             resumen = r,
             sueldo = ingresosMes.filter { it.tipo == TipoIngreso.SUELDO }.sumOf { it.importe },
             otros = ingresosMes.filter { it.tipo != TipoIngreso.SUELDO }.sumOf { it.importe },
-            acumulado = acumuladoDiario(ym, gastos, reembolsos),
+            acumulado = acumuladoHastaHoy(ym, gastos, reembolsos, hoy),
             acumuladoAnterior = acumuladoDiario(ym.minusMonths(1), gastos, reembolsos),
             reparto = if (s.porCategoria) porCategoria(etiquetadosMes, reembolsos, nombreCategoria) else porTienda(etiquetadosMes, reembolsos),
             cifras = cifrasMes(ym, reloj.hoy(), delMes.map { it.aMov() }, reembolsos),
