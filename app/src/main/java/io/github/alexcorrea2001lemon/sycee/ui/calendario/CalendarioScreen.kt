@@ -117,6 +117,7 @@ fun CalendarioScreen(
                     label = { Text("Semana", maxLines = 1, softWrap = false) },
                     leadingIcon = if (e.semana) { { Icon(Iconos.Check, null, Modifier.size(16.dp)) } } else null,
                 )
+                io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo()
                 IconButton(onClick = alAjustes) { Icon(Iconos.Ajustes, "Ajustes") }
             }
         }

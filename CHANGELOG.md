@@ -2,6 +2,11 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.7] - 2026-12-16
+
+### Añadido
+- El ojo para ver u ocultar los importes está ahora también en Movimientos, Calendario y Estadísticas, no solo en Inicio. Ocultar es inmediato; para verlos de nuevo se pide la huella o el PIN, como siempre.
+
 ## [3.0.6] - 2026-12-01
 
 ### Corregido

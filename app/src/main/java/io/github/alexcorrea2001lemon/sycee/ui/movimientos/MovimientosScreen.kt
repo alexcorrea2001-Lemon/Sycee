@@ -154,6 +154,7 @@ fun MovimientosScreen(
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Movimientos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo()
                             IconButton(onClick = alAjustes) { Icon(Iconos.Ajustes, "Ajustes") }
                         }
                     }

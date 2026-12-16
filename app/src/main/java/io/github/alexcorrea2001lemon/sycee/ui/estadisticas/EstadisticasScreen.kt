@@ -95,10 +95,16 @@ fun EstadisticasScreen(vm: EstadisticasViewModel, alAbrirGasto: (String) -> Unit
         Row(Modifier.statusBarsPadding().padding(start = Espacio.xl, end = Espacio.s, top = Espacio.s), verticalAlignment = Alignment.CenterVertically) {
             Text("Estadísticas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             // Los informes (PDF y Excel) viven aquí: es donde se miran los números.
-            androidx.compose.material3.FilledTonalButton(onClick = alInformes, contentPadding = PaddingValues(horizontal = Espacio.m)) {
-                Icon(Iconos.Informes, null, Modifier.size(18.dp))
-                Text(" Informes")
+            // En pantallas estrechas, con el ojo y Ajustes al lado, el botón queda solo con el icono para no apretar el título.
+            if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 400) {
+                androidx.compose.material3.FilledTonalButton(onClick = alInformes, contentPadding = PaddingValues(horizontal = Espacio.m)) {
+                    Icon(Iconos.Informes, null, Modifier.size(18.dp))
+                    Text(" Informes")
+                }
+            } else {
+                androidx.compose.material3.FilledTonalIconButton(onClick = alInformes) { Icon(Iconos.Informes, "Informes", Modifier.size(20.dp)) }
             }
+            io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo()
             IconButton(onClick = alAjustes) { Icon(Iconos.Ajustes, "Ajustes") }
         }
         PrimaryScrollableTabRow(selectedTabIndex = e.sel.pestana.ordinal, edgePadding = Espacio.l, containerColor = MaterialTheme.colorScheme.background) {
