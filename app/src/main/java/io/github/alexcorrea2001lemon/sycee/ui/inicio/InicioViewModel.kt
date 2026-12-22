@@ -19,7 +19,6 @@ import io.github.alexcorrea2001lemon.sycee.domain.calculo.Resumen
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.TipoIngreso
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.resumen
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.teDeben
-import io.github.alexcorrea2001lemon.sycee.domain.calculo.variacionPorMil
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
 import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMov
 import io.github.alexcorrea2001lemon.sycee.ui.comun.aFila
@@ -53,8 +52,6 @@ data class CobroPendiente(val id: String, val concepto: String, val importe: Lon
 data class InicioEstado(
     val mes: YearMonth,
     val resumen: Resumen = Resumen.VACIO,
-    /** Variación del gasto real frente al mes anterior, ×10. */
-    val variacion: Int? = null,
     val sueldosPendientes: List<SueldoPendiente> = emptyList(),
     /** Sueldo PREVISTO del mes aún sin confirmar (para el «Con el sueldo previsto…» del balance). */
     val sueldoPrevistoMes: Long = 0,
@@ -88,16 +85,15 @@ class InicioViewModel @Inject constructor(
     private val datos = mes.flatMapLatest { ym ->
         combine(
             repo.mes(ym),
-            repo.mes(ym.minusMonths(1)),
             repo.periodo(LocalDate.of(ym.year, 1, 1), LocalDate.of(ym.year, 12, 31)),
             // Lo que falta por confirmar, sea del año que sea: lo de diciembre sigue aquí en enero.
             repo.gastosPrevistos(),
             repo.ingresosPrevistos(),
-        ) { actual, anterior, anio, pagos, cobros -> Datos(ym, actual, anterior, anio, pagos, cobros) }
+        ) { actual, anio, pagos, cobros -> Datos(ym, actual, anio, pagos, cobros) }
     }
 
     private class Datos(
-        val ym: YearMonth, val actual: DatosPeriodo, val anterior: DatosPeriodo, val anio: DatosPeriodo,
+        val ym: YearMonth, val actual: DatosPeriodo, val anio: DatosPeriodo,
         val gastosPrevistos: List<GastoEntity>, val ingresosPrevistos: List<IngresoEntity>,
     )
 
@@ -116,11 +112,8 @@ class InicioViewModel @Inject constructor(
     ): InicioEstado {
         val ym = d.ym
         val actual = d.actual
-        val anterior = d.anterior
         val anio = d.anio
         val r = resumen(ym.atDay(1), ym.atEndOfMonth(), actual.movGastos, actual.movReembolsos, actual.movIngresos)
-        val prev = ym.minusMonths(1)
-        val rAnt = resumen(prev.atDay(1), prev.atEndOfMonth(), anterior.movGastos, anterior.movReembolsos, anterior.movIngresos)
         val hoy = reloj.hoy()
         val ahorrado = resumen(LocalDate.of(ym.year, 1, 1), LocalDate.of(ym.year, 12, 31), anio.movGastos, anio.movReembolsos, anio.movIngresos).balance
 
@@ -159,7 +152,6 @@ class InicioViewModel @Inject constructor(
         return InicioEstado(
             mes = ym,
             resumen = r,
-            variacion = variacionPorMil(r.gastoReal, rAnt.gastoReal),
             sueldosPendientes = sueldos,
             sueldoPrevistoMes = actual.ingresos.filter { it.tipo == TipoIngreso.SUELDO && it.estado == Estado.PREVISTO }.sumOf { it.importe },
             pagosPendientes = pagos,

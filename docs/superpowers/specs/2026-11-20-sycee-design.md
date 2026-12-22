@@ -154,7 +154,7 @@ Navegación: barra inferior con **Inicio · Movimientos · Calendario · Estadí
 
 ### Inicio
 - Selector de mes `‹ Noviembre 2026 ›` e icono de estado de sincronización (✓ / ⏳ / ⚠️).
-- **Tarjeta de balance**, con el número animado y la comparación con el mes anterior: «Has gastado un 12 % menos que en octubre».
+- **Tarjeta de balance**, con el número animado. (La comparación con el mes anterior se quitó en la v3.0.9.)
 - Cuatro tarjetas: Ingresos, Pagado, Reembolsos y Gasto real. Al tocarlas se va a Estadísticas → Mes.
 - **Pendientes:**
   - Sueldo previsto: aparece desde el día 27 y se confirma con el día y el importe reales.

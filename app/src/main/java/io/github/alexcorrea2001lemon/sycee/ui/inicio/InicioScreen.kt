@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearPorMil
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporte
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Avatar
 import io.github.alexcorrea2001lemon.sycee.ui.comun.EncabezadoSeccion
@@ -345,17 +344,6 @@ private fun TarjetaBalance(e: InicioEstado, alPulsar: () -> Unit) {
                 conSigno = true,
                 discreto = e.discreto,
             )
-            val v = e.variacion
-            val anterior = nombreMesMinuscula(e.mes.minusMonths(1))
-            AnimatedVisibility(v != null) {
-                val sube = (v ?: 0) > 0
-                val tono = when { v == null || v == 0 -> c.textoSuave; sube -> c.gasto; else -> c.ingreso }
-                Text(
-                    when { v == null || v == 0 -> "= igual que en $anterior"; sube -> "↑ ${formatearPorMil(v)} que en $anterior"; else -> "↓ ${formatearPorMil(-v)} que en $anterior" },
-                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tono,
-                    modifier = Modifier.padding(top = Espacio.xs).background(tono.copy(alpha = 0.16f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-            }
         }
         // Las tres cifras, cada una con su icono de color.
         Row(Modifier.padding(start = Espacio.m, end = Espacio.m, bottom = Espacio.m), horizontalArrangement = Arrangement.spacedBy(Espacio.s)) {

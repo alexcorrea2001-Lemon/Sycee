@@ -2,6 +2,11 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.9] - 2026-12-22
+
+### Cambiado
+- Inicio ya no muestra la etiqueta «↑ 61 % que en octubre»: comparaba un mes a medias con uno entero y confundía.
+
 ## [3.0.8] - 2026-12-22
 
 Revisión completa de la app.
