@@ -1,5 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.papelera
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alexcorrea2001lemon.sycee.data.repo.DIAS_PAPELERA
 import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.PantallaAjustes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.EstadoVacio
@@ -74,7 +74,7 @@ fun PapeleraScreen(vm: PapeleraViewModel, snackbar: SnackbarHostState, alVolver:
     var vaciando by remember { mutableStateOf(false) }
     var eliminando by remember { mutableStateOf<Borrado?>(null) }
 
-    PantallaAjustes("Papelera", alVolver) {
+    PantallaAjustes("Papelera", alVolver, conOjo = true) {
         val l = lista.orEmpty()
         if (lista == null) {
             Unit
@@ -88,7 +88,7 @@ fun PapeleraScreen(vm: PapeleraViewModel, snackbar: SnackbarHostState, alVolver:
                     Column(Modifier.fillMaxWidth().padding(horizontal = Espacio.l, vertical = Espacio.m), verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(b.titulo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text(formatearEuros(if (b.esGasto) -b.importe else b.importe, conSigno = true), style = MaterialTheme.typography.bodyLarge, color = if (b.esGasto) c.gasto else c.ingreso)
+                            Text(euros(if (b.esGasto) -b.importe else b.importe, conSigno = true), style = MaterialTheme.typography.bodyLarge, color = if (b.esGasto) c.gasto else c.ingreso)
                         }
                         Text(
                             "${if (b.esGasto) "Gasto" else "Ingreso"} del ${FECHA.format(b.fecha)} · ${if (b.diasRestantes == 1) "queda 1 día" else "quedan ${b.diasRestantes} días"}",

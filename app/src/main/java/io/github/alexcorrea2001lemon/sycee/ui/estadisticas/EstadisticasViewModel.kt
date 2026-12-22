@@ -18,7 +18,6 @@ import io.github.alexcorrea2001lemon.sycee.domain.calculo.ResumenAnual
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.TipoIngreso
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.acumuladoDiario
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.acumuladoHastaHoy
-import io.github.alexcorrea2001lemon.sycee.domain.calculo.claveTexto
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.CifrasMes
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.cifrasMes
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.porCategoria
@@ -26,8 +25,6 @@ import io.github.alexcorrea2001lemon.sycee.domain.calculo.porTienda
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.resumen
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.resumenAnual
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
-import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMov
-import io.github.alexcorrea2001lemon.sycee.ui.comun.aFila
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,7 +48,6 @@ data class Seleccion(
     val anioB: Int,
     val periodo: Periodo = Periodo.MES,
     val porCategoria: Boolean = false,
-    val tiendaAbierta: String? = null,
 )
 
 @Immutable
@@ -72,10 +68,8 @@ data class EstadoEst(
     val sel: Seleccion,
     val mes: EstadoMes = EstadoMes(),
     val anual: ResumenAnual? = null,
-    val ahorroAcumulado: List<Long> = emptyList(),
     val comparacion: Comparacion? = null,
     val ranking: List<GrupoGasto> = emptyList(),
-    val historialTienda: List<FilaMov> = emptyList(),
     val anios: List<Int> = emptyList(),
     val discreto: Boolean = false,
     val cargando: Boolean = true,
@@ -93,13 +87,12 @@ class EstadisticasViewModel @Inject constructor(
     )
 
     val estado: StateFlow<EstadoEst> = combine(
-        sel, repo.todo(), repo.personas(), repo.categorias(), ajustesRepo.ajustes,
-    ) { s, datos, personas, categorias, ajustes ->
-        calcular(s, datos, personas.associate { it.id to it.nombre }, categorias.associate { it.id to it.nombre }).copy(discreto = ajustes.modoDiscreto)
-    }.flowOn(Dispatchers.Default)
-        .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoEst(sel.value))
+        sel, repo.todo(), repo.categorias(), ajustesRepo.ajustes,
+    ) { s, datos, categorias, ajustes ->
+        calcular(s, datos, categorias.associate { it.id to it.nombre }).copy(discreto = ajustes.modoDiscreto)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoEst(sel.value))
 
-    private fun calcular(s: Seleccion, d: DatosPeriodo, personas: Map<String, String>, categorias: Map<String, String>): EstadoEst {
+    private fun calcular(s: Seleccion, d: DatosPeriodo, categorias: Map<String, String>): EstadoEst {
         val gastos = d.movGastos
         val reembolsos = d.movReembolsos
         val ingresos = d.movIngresos
@@ -125,8 +118,6 @@ class EstadisticasViewModel @Inject constructor(
 
         // --- Año
         val anual = resumenAnual(s.anio, gastos, reembolsos, ingresos)
-        var suma = 0L
-        val ahorro = anual.meses.map { suma += it.balance; suma }
 
         // --- Comparar
         val comparacion = Comparacion(resumenAnual(s.anioA, gastos, reembolsos, ingresos), resumenAnual(s.anioB, gastos, reembolsos, ingresos))
@@ -141,23 +132,17 @@ class EstadisticasViewModel @Inject constructor(
             }
         }
         val ranking = porTienda(enPeriodo.map { GastoEtiquetado(it.aMov(), it.gasto.tienda.ifBlank { it.gasto.concepto }, it.gasto.categoriaId) }, reembolsos)
-        val historial = s.tiendaAbierta?.let { t ->
-            val clave = claveTexto(t)
-            enPeriodo.filter { claveTexto(it.gasto.tienda.ifBlank { it.gasto.concepto }) == clave }
-                .map { it.aFila(personas, categorias) }
-                .sortedWith(compareByDescending<FilaMov> { it.fecha }.thenByDescending { it.creado })
-        }.orEmpty()
 
         val anios = (d.gastos.map { it.gasto.fecha.year } + d.ingresos.map { it.fecha.year } + hoy.year + s.anioA + s.anioB).distinct().sorted()
 
-        return EstadoEst(s, mes, anual, ahorro, comparacion, ranking, historial, anios, cargando = false)
+        return EstadoEst(s, mes, anual, comparacion, ranking, anios, cargando = false)
     }
 
     fun pestana(p: PestanaEst) = sel.update { it.copy(pestana = p) }
 
     /** Llega desde Inicio: pestaña y mes ya elegidos. */
     fun ir(p: PestanaEst, ym: YearMonth) = sel.update {
-        it.copy(pestana = p, mes = ym, anio = ym.year, periodo = if (p == PestanaEst.DONDE) Periodo.MES else it.periodo, tiendaAbierta = null)
+        it.copy(pestana = p, mes = ym, anio = ym.year, periodo = if (p == PestanaEst.DONDE) Periodo.MES else it.periodo)
     }
     fun mesAnterior() = sel.update { it.copy(mes = it.mes.minusMonths(1)) }
     fun mesSiguiente() = sel.update { it.copy(mes = it.mes.plusMonths(1)) }
@@ -167,7 +152,6 @@ class EstadisticasViewModel @Inject constructor(
     fun verMes(numero: Int) = sel.update { it.copy(mes = YearMonth.of(it.anio, numero), pestana = PestanaEst.MES) }
     fun anioA(a: Int) = sel.update { it.copy(anioA = a) }
     fun anioB(b: Int) = sel.update { it.copy(anioB = b) }
-    fun periodo(p: Periodo) = sel.update { it.copy(periodo = p, tiendaAbierta = null) }
+    fun periodo(p: Periodo) = sel.update { it.copy(periodo = p) }
     fun agruparPorCategoria(v: Boolean) = sel.update { it.copy(porCategoria = v) }
-    fun abrirTienda(nombre: String?) = sel.update { it.copy(tiendaAbierta = nombre) }
 }

@@ -50,6 +50,12 @@ object Bloqueo {
     fun disponible(ctx: android.content.Context) =
         androidx.biometric.BiometricManager.from(ctx).canAuthenticate(AUTENTICADORES) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
 
+    /** Hace [alConseguir] tras comprobar la identidad. Sin ningún bloqueo en el móvil no hay nada que pedir: se hace directamente. */
+    fun siEresTu(ctx: android.content.Context, titulo: String, alConseguir: () -> Unit) {
+        val actividad = ctx.actividad()
+        if (actividad == null || !disponible(ctx)) alConseguir() else pedir(actividad, titulo, alConseguir, alFallar = {})
+    }
+
     fun pedir(actividad: FragmentActivity, titulo: String, alConseguir: () -> Unit, alFallar: (String) -> Unit) {
         val prompt = BiometricPrompt(
             actividad, ContextCompat.getMainExecutor(actividad),

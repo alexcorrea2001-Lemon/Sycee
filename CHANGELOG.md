@@ -2,6 +2,34 @@
 
 Todas las versiones de Sycee (antes Nummia), de la más nueva a la más antigua.
 
+## [3.0.8] - 2026-12-22
+
+Revisión completa de la app.
+
+### Corregido
+- **Drive y widget:** al editar un gasto o un ingreso, confirmar un pago o cambiar un pago fijo o un presupuesto, ahora sí se avisa a Drive, al widget y a los avisos. Antes solo pasaba al añadir o borrar.
+- **Gasto acumulado:** la línea de este mes llega solo hasta hoy y cada día coincide con el mismo día del mes anterior. En la versión 3.0.6 se estiraba hasta el final.
+- **Pendientes de diciembre:** los pagos, cobros y el sueldo sin confirmar ya no desaparecen de Inicio al cambiar de año.
+- **Avisos de pagos:** llegan aunque no hayas abierto la app desde que empezó el mes. Los atrasados ya no dicen «Hoy se paga».
+- **Sueldo previsto:** si lo borras, no vuelve a salir ese mes. Si cambias o quitas tu sueldo habitual, el previsto cambia también.
+- **Importes ocultos:** ahora se ocultan también en Pagos fijos, Tiendas, Personas, Te deben, Papelera, Presupuestos, en las etiquetas de devolución y en la línea de tiempo.
+- **Línea de tiempo:** muestra el nombre de la categoría y de la persona en vez de un código, y ya no salen textos como «Editado: — → —».
+- **Menú +:** se cierra al cambiar de pestaña o con «Atrás». Antes la pantalla se quedaba a oscuras.
+- Al deshacer un borrado deslizando, el movimiento vuelve a su sitio.
+- Los importes animados terminan siempre en la cifra exacta, también con cantidades muy grandes.
+- «Este mes no» en un cobro ya no aparece en la Papelera.
+- Un fallo inesperado de Google al sincronizar se avisa en vez de cerrar la app.
+
+### Añadido
+- El ojo de ver u ocultar los importes está también en las pantallas de Ajustes con cantidades y en el detalle de cada movimiento.
+
+### Cambiado
+- Dejar de ocultar los importes desde Ajustes pide la huella o el PIN, como el ojo.
+- «Repetir hoy» deslizando ya no copia las notas, igual que el botón del detalle.
+- Más fluida: los gráficos ya no rehacen la pantalla en cada fotograma, y comparar tiendas, sincronizar y crear copias se hace fuera del hilo principal.
+- En el móvil se guardan solo las 3 últimas copias previas a restaurar o importar; antes se acumulaban.
+- Se ha quitado código que no se usaba.
+
 ## [3.0.7] - 2026-12-16
 
 ### Añadido

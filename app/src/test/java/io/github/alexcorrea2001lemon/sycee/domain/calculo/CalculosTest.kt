@@ -100,17 +100,6 @@ class CalculosTest {
         assertNull(variacionPorMil(100, 0))
     }
 
-    @Test fun ahorradoEnAnioSumaLosMeses() {
-        val gs = listOf(MovGasto("a", d(1, 5), 1000), MovGasto("b", d(6, 5), 2000), MovGasto("c", d(1, 5, 2031), 9999))
-        val ins = listOf(MovIngreso(d(1, 31), 5000), MovIngreso(d(6, 30), 5000))
-        val porMeses = (1..12).sumOf { m ->
-            val ini = LocalDate.of(2030, m, 1)
-            resumen(ini, ini.withDayOfMonth(ini.lengthOfMonth()), gs, emptyList(), ins).balance
-        }
-        assertEquals(7000L, ahorradoEnAnio(2030, gs, emptyList(), ins))
-        assertEquals(porMeses, ahorradoEnAnio(2030, gs, emptyList(), ins))
-    }
-
     @Test fun teDebenAgrupaPorPersona() {
         val gs = listOf(
             MovGasto("t1", d(5, 24), 30000, meLoDevuelven = true),

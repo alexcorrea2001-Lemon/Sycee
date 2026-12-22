@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -74,7 +73,7 @@ class AjustesViewModel @Inject constructor(
 
     fun sueldo(c: Long?) = viewModelScope.launch {
         ajustesRepo.sueldoHabitual(c)
-        repo.asegurarSueldoPrevisto(reloj.hoy(), c)
+        if (c == null) repo.quitarSueldoPrevisto(reloj.hoy()) else repo.asegurarSueldoPrevisto(reloj.hoy(), c)
     }
 
     fun nuevaPersona(n: String) = viewModelScope.launch { repo.crearPersona(n) }
@@ -93,8 +92,7 @@ class AjustesViewModel @Inject constructor(
         // Descifrar (si tiene contraseña) y leer cuesta un poco: fuera del hilo principal.
         val c = withContext(Dispatchers.Default) { copia.leer(bytes, contrasena) }
         withContext(Dispatchers.IO) {
-            val dir = File(context.filesDir, "copias").apply { mkdirs() }
-            File(dir, "antes_de_importar_${reloj.ahoraMs()}.sycee").writeBytes(copia.exportar(reloj.ahoraMs()))
+            io.github.alexcorrea2001lemon.sycee.data.copia.guardarCopiaPrevia(context.filesDir, "antes_de_importar_${reloj.ahoraMs()}.sycee", copia.exportar(reloj.ahoraMs()))
         }
         kotlinx.coroutines.withTimeoutOrNull(20_000) { sinc.copiaAhora() } // también en tu Drive, si está conectado
         copia.restaurar(c)
@@ -104,6 +102,7 @@ class AjustesViewModel @Inject constructor(
         }
         repo.prepararDatos()
         repo.asegurarSueldoPrevisto(reloj.hoy(), ajustes.first().sueldoHabitual)
+        io.github.alexcorrea2001lemon.sycee.ui.widget.WidgetBalance.actualizar(context)
         c.gastos.count { it.deletedAt == null } + c.ingresos.count { it.deletedAt == null }
     }.recoverCatching { e -> throw if (e is CopiaInvalida || e is io.github.alexcorrea2001lemon.sycee.data.copia.CopiaCifrada) e else CopiaInvalida("No se pudo leer la copia.") }
 }

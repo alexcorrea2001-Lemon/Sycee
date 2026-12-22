@@ -106,7 +106,10 @@ fun DetalleIngresoScreen(
 
             item {
                 Tarjeta(fondo = c.heroe) {
-                    Text(if (i.estado == Estado.PREVISTO) "Cobro previsto" else "Cobrado", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (i.estado == Estado.PREVISTO) "Cobro previsto" else "Cobrado", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave, modifier = Modifier.weight(1f))
+                        io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo(c.textoSuave)
+                    }
                     ImporteAnimado(i.importe, MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), discreto = e.discreto)
                     if (i.estado == Estado.PREVISTO) {
                         Button(onClick = { haptica(); alEditar(i.id) }, modifier = Modifier.fillMaxWidth().padding(top = Espacio.s)) {
@@ -131,6 +134,7 @@ fun DetalleIngresoScreen(
                     Text("Línea de tiempo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     val formato = remember { SimpleDateFormat("d MMM yyyy · HH:mm", io.github.alexcorrea2001lemon.sycee.ui.comun.ES) }
                     val eventos = e.historial.take(30)
+                    val nombres = remember { io.github.alexcorrea2001lemon.sycee.domain.calculo.TipoIngreso.entries.associate { it.name to nombreTipo(it) } }
                     if (eventos.isEmpty()) Text("Sin cambios todavía.", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
                     eventos.forEachIndexed { n, h ->
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
@@ -140,7 +144,7 @@ fun DetalleIngresoScreen(
                                 if (n < eventos.lastIndex) Box(Modifier.width(2.dp).weight(1f).background(c.borde))
                             }
                             Column(Modifier.padding(bottom = Espacio.m)) {
-                                Text(textoHistorial(h.campo, h.antes, h.despues), style = MaterialTheme.typography.bodyMedium)
+                                Text(textoHistorial(h.campo, h.antes, h.despues, nombres, e.discreto), style = MaterialTheme.typography.bodyMedium)
                                 Text("${formato.format(Date(h.fecha))} · desde el ${if (h.origen.name == "ORDENADOR") "ordenador" else "móvil"}", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
                             }
                         }

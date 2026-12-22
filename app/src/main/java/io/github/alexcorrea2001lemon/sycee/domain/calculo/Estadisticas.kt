@@ -72,7 +72,9 @@ fun acumuladoHastaHoy(ym: YearMonth, gastos: List<MovGasto>, reembolsos: List<Mo
 
 /** «Cafetería» y «cafeteria» son la misma clave. */
 fun claveTexto(s: String): String =
-    Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+    Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replace(TILDES, "").lowercase()
+
+private val TILDES = Regex("\\p{Mn}+")
 
 private fun agrupar(gastos: List<GastoEtiquetado>, reembolsos: List<MovReembolso>, nombre: (GastoEtiquetado) -> String): List<GrupoGasto> {
     val devuelto = reembolsos.groupBy { it.gastoId }.mapValues { (_, r) -> r.sumOf { it.importe } }
@@ -92,16 +94,6 @@ fun porTienda(gastos: List<GastoEtiquetado>, reembolsos: List<MovReembolso>): Li
 fun porCategoria(gastos: List<GastoEtiquetado>, reembolsos: List<MovReembolso>, nombre: (String?) -> String): List<GrupoGasto> =
     agrupar(gastos, reembolsos) { nombre(it.categoria) }
 
-/** Día con más gasto real, o `null` si no hay gastos. */
-fun diaMasGasto(gastos: List<MovGasto>, reembolsos: List<MovReembolso>): Pair<LocalDate, Long>? {
-    val devuelto = reembolsos.groupBy { it.gastoId }.mapValues { (_, r) -> r.sumOf { it.importe } }
-    return gastos.filter(::confirmado)
-        .groupBy { it.fecha }
-        .mapValues { (_, gs) -> gs.sumOf { it.importe - (devuelto[it.id] ?: 0) } }
-        .entries.sortedWith(compareByDescending<Map.Entry<LocalDate, Long>> { it.value }.thenBy { it.key })
-        .firstOrNull()?.let { it.key to it.value }
-}
-
 /** Resumen por día para el calendario. Lo previsto solo marca el día; no suma. */
 fun porDia(gastos: List<MovGasto>, reembolsos: List<MovReembolso>, ingresos: List<MovIngreso>): Map<LocalDate, DiaCalendario> {
     val devuelto = reembolsos.groupBy { it.gastoId }.mapValues { (_, r) -> r.sumOf { it.importe } }
@@ -120,9 +112,6 @@ fun porDia(gastos: List<MovGasto>, reembolsos: List<MovReembolso>, ingresos: Lis
 
 /** Año [b] frente al año [a] (referencia). */
 data class Comparacion(val a: ResumenAnual, val b: ResumenAnual) {
-    val diferenciaGasto get() = b.total.gastoReal - a.total.gastoReal
-    val diferenciaIngreso get() = b.total.ingresos - a.total.ingresos
-    val diferenciaBalance get() = b.total.balance - a.total.balance
     val porMilGasto get() = variacionPorMil(b.total.gastoReal, a.total.gastoReal) ?: if (a.total.gastoReal == b.total.gastoReal && a.total.gastoReal > 0) 0 else null
     val porMilIngreso get() = variacionPorMil(b.total.ingresos, a.total.ingresos)
     val porMilBalance get() = if (a.total.balance <= 0) null else porMil(b.total.balance - a.total.balance, a.total.balance)
@@ -134,7 +123,7 @@ fun parteGastada(gasto: Long, ingresos: Long): Float? =
 
 /** Porcentaje redondeado de lo que entró que se gastó (puede pasar de 100); null si no entró nada. */
 fun porcentajeGastado(gasto: Long, ingresos: Long): Int? =
-    if (ingresos <= 0) null else Math.round(gasto.coerceAtLeast(0).toDouble() * 100 / ingresos).toInt()
+    if (ingresos <= 0) null else dividir(gasto.coerceAtLeast(0) * 100, ingresos).toInt()
 
 /** El mes en cifras. [dias]: días ya vividos del mes (todos si ya pasó; 0 si aún no ha llegado). */
 data class CifrasMes(
@@ -160,11 +149,11 @@ fun cifrasMes(ym: YearMonth, hoy: LocalDate, gastos: List<MovGasto>, reembolsos:
     val enCurso = ym == YearMonth.from(hoy)
     return CifrasMes(
         dias = dias,
-        mediaDia = if (dias > 0) Math.round(total.toDouble() / dias) else 0L,
+        mediaDia = if (dias > 0) dividir(total, dias.toLong()) else 0L,
         gastos = delMes.size,
-        gastoMedio = if (delMes.isEmpty()) null else Math.round(total.toDouble() / delMes.size),
+        gastoMedio = if (delMes.isEmpty()) null else dividir(total, delMes.size.toLong()),
         diasSinGastar = (dias - conGasto).coerceAtLeast(0),
-        prevision = if (enCurso && dias >= 3) Math.round(total.toDouble() * ym.lengthOfMonth() / dias) else null,
+        prevision = if (enCurso && dias >= 3) dividir(total * ym.lengthOfMonth(), dias.toLong()) else null,
     )
 }
 
@@ -190,7 +179,7 @@ fun previsionFinDeMes(
     val normal = hechos.filter { it.id !in fijos }.sumOf(::real)
     val dia = hoy.dayOfMonth
     val quedan = ym.lengthOfMonth() - dia
-    val ritmo = if (dia >= 3 && quedan > 0) Math.round(normal.toDouble() / dia * quedan).coerceAtLeast(0) else 0L
+    val ritmo = if (dia >= 3 && quedan > 0) dividir(normal * quedan, dia.toLong()).coerceAtLeast(0) else 0L
     return PrevisionMes(
         ahora = ahora,
         porCobrar = ingMes.filter { it.estado == Estado.PREVISTO }.sumOf { it.importe },
@@ -204,7 +193,7 @@ fun previsionFinDeMes(
  * anterior; los meses antes de la primera compra toman esa primera. Sin compras, lista vacía.
  */
 fun precioMedioPorMes(meses: List<YearMonth>, compras: List<Pair<YearMonth, Long>>): List<Long> {
-    val porMes = compras.groupBy({ it.first }, { it.second }).mapValues { (_, l) -> Math.round(l.average()) }
+    val porMes = compras.groupBy({ it.first }, { it.second }).mapValues { (_, l) -> dividir(l.sum(), l.size.toLong()) }
     val primero = meses.firstNotNullOfOrNull { porMes[it] } ?: return emptyList()
     var ultimo = primero
     return meses.map { m -> porMes[m]?.also { ultimo = it } ?: ultimo }

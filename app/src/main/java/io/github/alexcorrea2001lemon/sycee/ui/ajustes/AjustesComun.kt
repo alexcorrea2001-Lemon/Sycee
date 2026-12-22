@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,7 +35,7 @@ import io.github.alexcorrea2001lemon.sycee.ui.theme.LocalColoresSycee
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaAjustes(titulo: String, alVolver: () -> Unit, contenido: @Composable ColumnScope.() -> Unit) {
+fun PantallaAjustes(titulo: String, alVolver: () -> Unit, conOjo: Boolean = false, contenido: @Composable ColumnScope.() -> Unit) {
     // Título grande que se encoge al bajar (como los Ajustes del sistema): más claro y con más aire.
     val plegado = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -46,6 +44,7 @@ fun PantallaAjustes(titulo: String, alVolver: () -> Unit, contenido: @Composable
             androidx.compose.material3.LargeTopAppBar(
                 title = { Text(titulo, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = alVolver) { Icon(Iconos.Atras, "Volver") } },
+                actions = { if (conOjo) io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo() }, // en las pantallas con importes
                 colors = TopAppBarDefaults.largeTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -93,8 +92,6 @@ fun OpcionAjuste(icono: ImageVector, titulo: String, subtitulo: String? = null, 
 fun OpcionInterruptor(icono: ImageVector, titulo: String, subtitulo: String?, valor: Boolean, alCambiar: (Boolean) -> Unit) {
     OpcionAjuste(icono, titulo, subtitulo, final = { Switch(checked = valor, onCheckedChange = alCambiar) }) { alCambiar(!valor) }
 }
-
-val SinRelleno = PaddingValues()
 
 /** Título de un grupo de ajustes. Va marcado como encabezado para TalkBack. */
 @Composable

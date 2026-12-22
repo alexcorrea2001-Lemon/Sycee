@@ -53,8 +53,15 @@ class DatosLocales(private val db: SyceeDb, private val reloj: Reloj) {
 
     suspend fun vacia(): Boolean = db.gastos().volcar().none { it.deletedAt == null } && db.ingresos().volcar().none { it.deletedAt == null }
 
-    suspend fun canon(p: Pestana, anio: Int): Map<String, Canon> {
+    suspend fun canon(p: Pestana, anio: Int): Map<String, Canon> = canon(p, anio, contexto())
+
+    /** Las tres pestañas de un año leyendo la base de datos una sola vez. */
+    suspend fun canones(anio: Int): Map<Pestana, Map<String, Canon>> {
         val c = contexto()
+        return Pestana.entries.associateWith { canon(it, anio, c) }
+    }
+
+    private fun canon(p: Pestana, anio: Int, c: Contexto): Map<String, Canon> {
         return when (p) {
             Pestana.GASTOS -> c.gastos.filter { it.deletedAt == null && it.estado == Estado.CONFIRMADO && it.fecha.year == anio }
                 .associate { g ->

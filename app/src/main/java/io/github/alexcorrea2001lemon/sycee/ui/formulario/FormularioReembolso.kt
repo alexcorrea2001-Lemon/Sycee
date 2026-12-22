@@ -1,5 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.formulario
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.LocalDiscreto
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -47,7 +48,6 @@ import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.data.repo.falta
 import io.github.alexcorrea2001lemon.sycee.data.repo.real
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.ImporteInvalido
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporte
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporteOperacion
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
 import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMovimiento
@@ -166,7 +166,7 @@ fun FormularioReembolsoScreen(vm: FormularioReembolsoViewModel, alCerrar: () -> 
         if (g == null) {
             LazyColumn(Modifier.fillMaxSize().padding(p)) {
                 item { Text("Elige el gasto", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave, modifier = Modifier.padding(Espacio.l)) }
-                items(candidatos, key = { it.gasto.id }) { cg -> FilaMovimiento(cg.aFila(personas.associate { it.id to it.nombre }, emptyMap()), false, { vm.elegir(cg) }) }
+                items(candidatos, key = { it.gasto.id }) { cg -> FilaMovimiento(cg.aFila(personas.associate { it.id to it.nombre }, emptyMap()), LocalDiscreto.current, { vm.elegir(cg) }) }
             }
             return@Scaffold
         }
@@ -176,7 +176,7 @@ fun FormularioReembolsoScreen(vm: FormularioReembolsoViewModel, alCerrar: () -> 
             verticalArrangement = Arrangement.spacedBy(Espacio.l),
         ) {
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, c.borde), modifier = Modifier.clickable(onClick = vm::cambiarGasto)) {
-                FilaMovimiento(g.aFila(personas.associate { it.id to it.nombre }, emptyMap()), false, vm::cambiarGasto)
+                FilaMovimiento(g.aFila(personas.associate { it.id to it.nombre }, emptyMap()), LocalDiscreto.current, vm::cambiarGasto)
             }
             CampoImporteGrande(f.importe, vm::importe, f.error, foco, etiqueta = "Te han devuelto")
             SelectorFecha(f.fecha, vm.reloj.hoy(), vm::fecha)

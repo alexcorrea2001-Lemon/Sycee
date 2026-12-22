@@ -76,7 +76,7 @@ class CuentaGoogle @Inject constructor(@ApplicationContext private val context: 
         val codigo = (e as? com.google.android.gms.common.api.ApiException)?.statusCode
         val t = e.message.orEmpty()
         val texto = when {
-            codigo == 10 || "DEVELOPER_ERROR" in t -> "Google no reconoce la app. Revisa en Google Cloud el cliente Android (paquete y huella SHA-1) o espera unos minutos."
+            codigo == 10 || "DEVELOPER_ERROR" in t || "UNREGISTERED_ON_API_CONSOLE" in t -> "Google no reconoce la app. Revisa en Google Cloud el cliente Android (paquete y huella SHA-1) o espera unos minutos."
             codigo == 7 || "NETWORK" in t -> "No hay conexión."
             codigo == 16 || "CANCELED" in t -> "Google ha cerrado la ventana sin dar acceso."
             else -> "No se pudo conectar con Google."

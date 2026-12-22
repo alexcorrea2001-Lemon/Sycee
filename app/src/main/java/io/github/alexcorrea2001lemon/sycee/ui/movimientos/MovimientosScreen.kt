@@ -1,6 +1,5 @@
 package io.github.alexcorrea2001lemon.sycee.ui.movimientos
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,7 +73,6 @@ import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMov
 import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMovimiento
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.fechaCabecera
-import io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMesMinuscula
 import io.github.alexcorrea2001lemon.sycee.ui.comun.rememberHaptica
 import io.github.alexcorrea2001lemon.sycee.ui.nav.compartido
@@ -115,11 +112,6 @@ fun MovimientosScreen(
     var eligiendoTienda by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(seleccionando) { vm.limpiarSeleccion() }
     val c = LocalColoresSycee.current
-    LaunchedEffect(Unit) {
-        io.github.alexcorrea2001lemon.sycee.ui.nav.Saltos.movimientos.collect { p ->
-            if (p != null) { vm.pestana(p); io.github.alexcorrea2001lemon.sycee.ui.nav.Saltos.movimientos.value = null }
-        }
-    }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -145,7 +137,7 @@ fun MovimientosScreen(
                                     val n = seleccion.size
                                     val (g, i) = vm.borrarSeleccion()
                                     alcance.launch {
-                                        val r = snackbar.showSnackbar("$n borrados", actionLabel = "Deshacer", duration = SnackbarDuration.Long)
+                                        val r = snackbar.showSnackbar(if (n == 1) "1 borrado" else "$n borrados", actionLabel = "Deshacer", duration = SnackbarDuration.Long)
                                         if (r == SnackbarResult.ActionPerformed) vm.deshacerVarios(g, i)
                                     }
                                 }) { Icon(Iconos.Papelera, "Borrar los elegidos") }
@@ -161,7 +153,7 @@ fun MovimientosScreen(
                     // 1) Qué mes miras (como en Inicio). Al buscar, se busca en todos.
                     if (e.buscandoEnTodo) {
                         Text(
-                            if (e.filtros.texto.isNotBlank()) "Buscando en todos los meses" else "Pendientes de todos los meses",
+                            if (e.filtros.pestana == Pestana.PENDIENTES && e.filtros.texto.isBlank()) "Pendientes de todos los meses" else "Buscando en todos los meses",
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = Espacio.s),
                         )
                     } else {
@@ -239,6 +231,8 @@ fun MovimientosScreen(
                 item {
                     if (e.filtros.texto.isNotBlank() || e.filtros.avanzados > 0) {
                         EstadoVacio(Iconos.Buscar, "Sin resultados", "Prueba con otra palabra, una fecha, un importe (>50, <10 o 20-30) o quita algún filtro.")
+                    } else if (e.filtros.pestana == Pestana.PENDIENTES) {
+                        EstadoVacio(Iconos.Check, "Nada pendiente", "Aquí verás lo que te deben y los pagos y cobros por confirmar.")
                     } else {
                         EstadoVacio(Iconos.Bolsa, "Nada apuntado en ${nombreMesMinuscula(e.mes)}", "Cuando añadas gastos o ingresos aparecerán aquí, agrupados por día.", accion = "Añadir gasto", alPulsar = alAnadirGasto)
                     }
@@ -365,6 +359,8 @@ private fun FilaDeslizable(
             }
         },
     )
+    // Al deshacer un borrado la fila vuelve a la lista: tiene que salir en su sitio, no deslizada.
+    LaunchedEffect(Unit) { if (estado.currentValue != SwipeToDismissBoxValue.Settled) estado.snapTo(SwipeToDismissBoxValue.Settled) }
     val c = LocalColoresSycee.current
     SwipeToDismissBox(
         state = estado,

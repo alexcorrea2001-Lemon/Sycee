@@ -55,4 +55,4 @@ jobs:
         with:
           name: sycee-debug
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 7
+          retention-days: 1

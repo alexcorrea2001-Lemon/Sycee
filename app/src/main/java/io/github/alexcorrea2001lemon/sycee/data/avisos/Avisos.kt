@@ -47,7 +47,7 @@ fun avisosPendientes(
     if (pref.pagos) {
         pagos.filter { !it.fecha.isAfter(hoy) }.forEach { p ->
             res += Aviso(
-                "pago-${p.id}", "Hoy se paga ${p.concepto}", "${formatearEuros(p.importe)}. Confírmalo aquí o cambia el importe en Inicio.",
+                "pago-${p.id}", if (p.fecha == hoy) "Hoy se paga ${p.concepto}" else "Sin confirmar: ${p.concepto}", "${formatearEuros(p.importe)}. Confírmalo aquí o cambia el importe en Inicio.",
                 AccionAviso(AccionAviso.Tipo.PAGO, p.id, p.importe),
             )
         }

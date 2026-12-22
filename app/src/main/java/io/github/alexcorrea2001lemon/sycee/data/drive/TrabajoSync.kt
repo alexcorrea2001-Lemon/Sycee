@@ -22,13 +22,18 @@ import java.util.concurrent.TimeUnit
  */
 @HiltWorker
 class TrabajoSync @AssistedInject constructor(
-    @Assisted context: Context,
+    @Assisted private val context: Context,
     @Assisted params: WorkerParameters,
     private val sincronizador: Sincronizador,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = when (val r = sincronizador.sincronizar()) {
         is ResultadoSync.Fallo -> if (r.reintentar && runAttemptCount < 5) Result.retry() else Result.success()
-        else -> Result.success()
+        is ResultadoSync.Hecho -> {
+            // Lo que llega desde el ordenador también cambia el balance del widget.
+            io.github.alexcorrea2001lemon.sycee.ui.widget.WidgetBalance.actualizar(context)
+            Result.success()
+        }
+        ResultadoSync.NoConectado -> Result.success()
     }
 
     companion object {

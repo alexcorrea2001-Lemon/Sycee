@@ -1,5 +1,8 @@
 package io.github.alexcorrea2001lemon.sycee.data.drive
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import io.github.alexcorrea2001lemon.sycee.data.copia.CopiaLocal
 import io.github.alexcorrea2001lemon.sycee.data.db.SyceeDb
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
@@ -74,7 +77,10 @@ class Sincronizador(
         marcarCambio()
     }
 
-    suspend fun sincronizar(): ResultadoSync = cerrojo.withLock {
+    /** Siempre fuera del hilo principal: comparar las hojas con miles de filas lleva su tiempo. */
+    suspend fun sincronizar(): ResultadoSync = withContext(Dispatchers.Default) { sincronizarAqui() }
+
+    private suspend fun sincronizarAqui(): ResultadoSync = cerrojo.withLock {
         val correo = correo() ?: return ResultadoSync.NoConectado
         _ocupado.value = true
         try {
@@ -102,6 +108,11 @@ class Sincronizador(
             fallo(e.message ?: "Error de Google", e.codigo >= 500 || e.codigo == 429)
         } catch (e: IOException) {
             fallo("Sin conexión con Google. Se reintentará sola.", true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Una respuesta rara de Google o una hoja estropeada: se avisa en vez de cerrar la app.
+            fallo("No se ha podido sincronizar. Se reintentará sola.", true)
         } finally {
             _ocupado.value = false
         }
@@ -134,7 +145,7 @@ class Sincronizador(
     private suspend fun descubrirHojas(n: Nube, carpeta: String): Map<Int, HojaEntity> {
         val conocidas = sync.hojas().associateBy { it.anio }.toMutableMap()
         n.listar("'$carpeta' in parents and mimeType = '${ApiGoogle.HOJA}' and trashed = false").forEach { a ->
-            val anio = Regex("""^(?:Sycee|Nummia)_(\d{4})$""").find(a.nombre)?.groupValues?.get(1)?.toInt() ?: return@forEach
+            val anio = NOMBRE_HOJA.find(a.nombre)?.groupValues?.get(1)?.toInt() ?: return@forEach
             if (a.nombre.startsWith("Nummia_")) runCatching { n.renombrar(a.id, "Sycee_$anio") } // hoja de la versión antigua
             if (conocidas[anio] == null) {
                 conocidas[anio] = HojaEntity(anio, a.id, null).also { sync.guardarHoja(it) }
@@ -164,7 +175,7 @@ class Sincronizador(
     private suspend fun anioSync(
         n: Nube, carpeta: String, anio: Int, conocida: HojaEntity?, forzar: Boolean, avisos: MutableList<String>, cambios: IntArray,
     ): Int {
-        val locales = Pestana.entries.associateWith { datos.canon(it, anio) }
+        val locales = datos.canones(anio)
         val instantaneas = Pestana.entries.associateWith { p -> sync.instantanea(p.name, anio).associate { it.entidadId to it.firma } }
         if (conocida == null && locales.values.all { it.isEmpty() }) return 0
 
@@ -296,10 +307,12 @@ class Sincronizador(
     }
 
     /** Copia manual o antes de algo arriesgado. No hace nada si no hay Drive conectado. */
-    suspend fun copiaAhora(): Result<Unit> = runCatching {
-        val correo = correo() ?: return@runCatching
-        val n = nube(correo)
-        crearCopia(n, carpeta(n))
+    suspend fun copiaAhora(): Result<Unit> = withContext(Dispatchers.Default) {
+        runCatching {
+            val correo = correo() ?: return@runCatching
+            val n = nube(correo)
+            crearCopia(n, carpeta(n))
+        }
     }
 
     suspend fun copias(): List<ArchivoDrive> {
@@ -312,7 +325,7 @@ class Sincronizador(
     suspend fun restaurar(archivo: ArchivoDrive) {
         val correo = correo() ?: return
         val n = nube(correo)
-        val c = copia.leer(n.descargar(archivo.id))
+        val c = withContext(Dispatchers.Default) { copia.leer(n.descargar(archivo.id)) }
         runCatching { crearCopia(n, carpeta(n)) }
         copia.restaurar(c)
         trasRestaurar()
@@ -334,6 +347,7 @@ class Sincronizador(
         const val CARPETA = "Sycee_Datos"
         /** Nombre con el que se creó la carpeta antes de llamarse Sycee. */
         const val CARPETA_ANTIGUA = "Nummia_Datos"
+        private val NOMBRE_HOJA = Regex("""^(?:Sycee|Nummia)_(\d{4})$""")
         const val CARPETA_COPIAS = "Copias_de_seguridad"
         const val CARPETA_INFORMES = "Informes"
         private val MESES = listOf("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre")

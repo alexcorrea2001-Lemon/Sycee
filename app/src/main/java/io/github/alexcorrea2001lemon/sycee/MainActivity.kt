@@ -33,6 +33,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** Si la app llevaba abierta desde ayer, al volver se prepara el día nuevo (pagos previstos, papelera, widget). */
+    override fun onStart() {
+        super.onStart()
+        vm.alVolver()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         atender(intent)
@@ -63,7 +69,10 @@ class MainActivity : FragmentActivity() {
                 else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
             }
             SyceeTheme(a) {
-                androidx.compose.runtime.CompositionLocalProvider(io.github.alexcorrea2001lemon.sycee.ui.comun.LocalCategorias provides categorias) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    io.github.alexcorrea2001lemon.sycee.ui.comun.LocalCategorias provides categorias,
+                    io.github.alexcorrea2001lemon.sycee.ui.comun.LocalDiscreto provides a.modoDiscreto,
+                ) {
                 Box(Modifier.fillMaxSize()) {
                     // Mientras está bloqueada, lo de debajo no se lee con TalkBack.
                     Box(if (cerrada) Modifier.clearAndSetSemantics { } else Modifier) {

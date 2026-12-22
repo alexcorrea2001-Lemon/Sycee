@@ -45,15 +45,18 @@ import androidx.compose.ui.unit.dp
 import io.github.alexcorrea2001lemon.sycee.ui.theme.Acento
 import io.github.alexcorrea2001lemon.sycee.ui.theme.LocalColoresSycee
 
-/** Progreso 0→1 cada vez que cambian los datos (con «Quitar animaciones», Compose lo deja al instante). */
+/**
+ * Progreso 0→1 cada vez que cambian los datos (con «Quitar animaciones», Compose lo deja al instante).
+ * Se devuelve el estado, no el número: así solo se redibuja el gráfico y no se rehace la pantalla en cada fotograma.
+ */
 @Composable
-private fun progreso(clave: Any?): Float {
+private fun progreso(clave: Any?): androidx.compose.runtime.State<Float> {
     val p = remember { Animatable(0f) }
     LaunchedEffect(clave) {
         p.snapTo(0f)
         p.animateTo(1f, tween(durationMillis = 750, easing = FastOutSlowInEasing))
     }
-    return p.value
+    return p.asState()
 }
 
 /**
@@ -86,6 +89,12 @@ fun textoEje(c: Long): String {
     return "$signo$miles$dec €"
 }
 
+/** Sitio horizontal del punto [i] en un eje de [n] puntos: el mismo para todas las líneas, tengan los puntos que tengan. */
+fun posicionEnEje(i: Int, n: Int, ancho: Float): Float = if (n > 1) ancho / (n - 1) * i else 0f
+
+/** Primer día, el de en medio y el último de un eje de [dias] días. */
+fun etiquetasDias(dias: Int): List<String> = listOf("1", "${(dias + 1) / 2}", "$dias")
+
 data class SerieLinea(val valores: List<Long>, val color: Color, val discontinua: Boolean = false)
 
 /**
@@ -98,9 +107,11 @@ fun GraficoLineas(
     ejeY: Boolean = false, discreto: Boolean = false,
     /** Para tocar o arrastrar y ver el importe exacto: nombre de cada serie y cómo se llama cada punto («Día 15», «Mar»…). */
     nombres: List<String> = emptyList(), etiquetaPunto: ((Int) -> String)? = null,
+    /** Puntos que tiene el eje, aunque las líneas aún no lleguen al final (el mes en curso). */
+    puntos: Int = 0,
 ) {
-    val p = progreso(series.map { it.valores })
-    val n = series.maxOfOrNull { it.valores.size } ?: 0
+    val p by progreso(series.map { it.valores })
+    val n = maxOf(series.maxOfOrNull { it.valores.size } ?: 0, puntos)
     var sel by remember(n) { androidx.compose.runtime.mutableStateOf<Int?>(null) }
     val interactivo = etiquetaPunto != null && n > 1
     val marca = MaterialTheme.colorScheme.onSurface
@@ -144,21 +155,11 @@ fun GraficoLineas(
             }
         }
         val toque = if (!interactivo) Modifier else Modifier
+            .pointerInput(n, margen) { detectTapGestures { pos -> sel = indiceEn(pos.x, margen.toPx(), size.width, n).takeIf { it != sel } } }
             .pointerInput(n, margen) {
-                fun indice(x: Float): Int {
-                    val izq = margen.toPx()
-                    return (((x - izq) / (size.width - izq)) * (n - 1)).let { kotlin.math.round(it).toInt() }.coerceIn(0, n - 1)
-                }
-                detectTapGestures { pos -> sel = indice(pos.x).takeIf { it != sel } }
-            }
-            .pointerInput(n, margen) {
-                fun indice(x: Float): Int {
-                    val izq = margen.toPx()
-                    return (((x - izq) / (size.width - izq)) * (n - 1)).let { kotlin.math.round(it).toInt() }.coerceIn(0, n - 1)
-                }
                 detectHorizontalDragGestures(
-                    onDragStart = { sel = indice(it.x) },
-                ) { cambio, _ -> cambio.consume(); sel = indice(cambio.position.x) }
+                    onDragStart = { sel = indiceEn(it.x, margen.toPx(), size.width, n) },
+                ) { cambio, _ -> cambio.consume(); sel = indiceEn(cambio.position.x, margen.toPx(), size.width, n) }
             }
         Canvas(Modifier.fillMaxWidth().height(alto).then(toque).semantics { contentDescription = descripcion }) {
             if (todos.isEmpty()) return@Canvas
@@ -185,9 +186,12 @@ fun GraficoLineas(
             }
             series.forEach { s ->
                 if (s.valores.isEmpty()) return@forEach
-                val paso = if (s.valores.size > 1) ancho / (s.valores.size - 1) else 0f
+                if (s.valores.size == 1) { // un solo día: no hay línea que trazar, se ve como un punto
+                    drawCircle(s.color, 4.dp.toPx() * p, Offset(izq, y(s.valores[0])))
+                    return@forEach
+                }
                 val camino = Path().apply {
-                    s.valores.forEachIndexed { i, v -> if (i == 0) moveTo(izq, y(v)) else lineTo(izq + i * paso, y(v)) }
+                    s.valores.forEachIndexed { i, v -> if (i == 0) moveTo(izq, y(v)) else lineTo(izq + posicionEnEje(i, n, ancho), y(v)) }
                 }
                 val medida = PathMeasure().apply { setPath(camino, false) }
                 val parcial = Path()
@@ -202,19 +206,22 @@ fun GraficoLineas(
             }
             // Punto elegido: una línea vertical y un punto en cada serie.
             sel?.let { i ->
-                val x = izq + if (n > 1) ancho / (n - 1) * i else 0f
+                val x = izq + posicionEnEje(i, n, ancho)
                 drawLine(marca.copy(alpha = 0.35f), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
                 series.forEach { s ->
                     val v = s.valores.getOrNull(i) ?: return@forEach
-                    val xs = izq + if (s.valores.size > 1) ancho / (s.valores.size - 1) * i else 0f
-                    drawCircle(s.color, 5.dp.toPx(), Offset(xs, y(v)))
-                    drawCircle(marca, 2.dp.toPx(), Offset(xs, y(v)))
+                    drawCircle(s.color, 5.dp.toPx(), Offset(x, y(v)))
+                    drawCircle(marca, 2.dp.toPx(), Offset(x, y(v)))
                 }
             }
         }
         if (etiquetas.isNotEmpty()) androidx.compose.foundation.layout.Box(Modifier.padding(start = margen)) { EtiquetasEje(etiquetas) }
     }
 }
+
+/** Punto del eje más cercano al dedo. */
+private fun indiceEn(x: Float, izquierda: Float, ancho: Int, n: Int): Int =
+    kotlin.math.round((x - izquierda) / (ancho - izquierda) * (n - 1)).toInt().coerceIn(0, n - 1)
 
 /** Barras agrupadas (una barra por serie en cada punto). Pulsar una columna avisa con su índice. */
 @Composable
@@ -228,7 +235,7 @@ fun GraficoBarras(
     alto: Dp = 180.dp,
     alPulsar: ((Int) -> Unit)? = null,
 ) {
-    val p = progreso(grupos)
+    val p by progreso(grupos)
     val rejilla = LocalColoresSycee.current.borde
     val resalte = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
     Column(modifier.fillMaxWidth()) {
@@ -285,7 +292,7 @@ fun coloresGrafico(): List<Color> {
 /** Donut que se abre en giro. Solo valores positivos. */
 @Composable
 fun GraficoDonut(partes: List<Pair<String, Long>>, colores: List<Color>, descripcion: String, modifier: Modifier = Modifier, lado: Dp = 160.dp) {
-    val p = progreso(partes)
+    val p by progreso(partes)
     val fondo = MaterialTheme.colorScheme.surfaceVariant
     Canvas(modifier.size(lado).semantics { contentDescription = descripcion }) {
         val grosor = size.minDimension * 0.16f

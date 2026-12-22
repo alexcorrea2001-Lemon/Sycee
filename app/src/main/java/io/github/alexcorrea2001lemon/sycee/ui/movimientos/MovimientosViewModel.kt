@@ -105,7 +105,7 @@ class MovimientosViewModel @Inject constructor(
         if (esGasto) repo.deshacerBorradoGasto(id) else repo.deshacerBorradoIngreso(id)
     }
 
-    fun repetirHoy(id: String) = viewModelScope.launch { repo.repetirHoy(id) }
+    fun repetirHoy(id: String) = viewModelScope.launch { repo.repetirGasto(id, reloj.hoy()) }
 
     // ---------- Selección múltiple (mantener pulsado) ----------
 

@@ -1,5 +1,7 @@
 package io.github.alexcorrea2001lemon.sycee.ui.estadisticas
 
+import io.github.alexcorrea2001lemon.sycee.ui.graficos.etiquetasDias
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -39,7 +40,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -60,11 +60,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.GrupoGasto
-import io.github.alexcorrea2001lemon.sycee.domain.calculo.Resumen
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearPorMil
 import io.github.alexcorrea2001lemon.sycee.ui.comun.EstadoVacio
-import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMovimiento
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.ImporteAnimado
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Tarjeta
@@ -84,7 +82,7 @@ private val INICIALES = listOf("E", "F", "M", "A", "M", "J", "J", "A", "S", "O",
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EstadisticasScreen(vm: EstadisticasViewModel, alAbrirGasto: (String) -> Unit, alAjustes: () -> Unit, relleno: PaddingValues, alInformes: () -> Unit = {}, alTienda: (String) -> Unit = {}) {
+fun EstadisticasScreen(vm: EstadisticasViewModel, alAjustes: () -> Unit, relleno: PaddingValues, alInformes: () -> Unit = {}, alTienda: (String) -> Unit = {}) {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         io.github.alexcorrea2001lemon.sycee.ui.nav.Saltos.estadisticas.collect { salto ->
             if (salto != null) { vm.ir(salto.first, salto.second); io.github.alexcorrea2001lemon.sycee.ui.nav.Saltos.estadisticas.value = null }
@@ -127,18 +125,6 @@ fun EstadisticasScreen(vm: EstadisticasViewModel, alAbrirGasto: (String) -> Unit
             }
         }
     }
-
-    if (e.sel.tiendaAbierta != null) {
-        ModalBottomSheet(onDismissRequest = { vm.abrirTienda(null) }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = Espacio.l)) {
-                Text(e.sel.tiendaAbierta.orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = Espacio.xl))
-                Text("${e.historialTienda.size} gastos · ${e.sel.periodo.nombre.lowercase()}", color = LocalColoresSycee.current.textoSuave, modifier = Modifier.padding(horizontal = Espacio.xl, vertical = Espacio.xs))
-                LazyColumn {
-                    items(e.historialTienda, key = { it.id }) { f -> FilaMovimiento(f, e.discreto, { vm.abrirTienda(null); alAbrirGasto(f.id) }) }
-                }
-            }
-        }
-    }
 }
 
 // ------------------------------------------------------------------ Mes
@@ -168,13 +154,14 @@ private fun LazyListScope.pestanaMes(e: EstadoEst, vm: EstadisticasViewModel) {
             Text("Gasto acumulado", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             val actual = MaterialTheme.colorScheme.primary
             val anterior = LocalColoresSycee.current.textoSuave
+            val dias = maxOf(e.sel.mes.lengthOfMonth(), m.acumuladoAnterior.size)
             GraficoLineas(
                 listOf(SerieLinea(m.acumuladoAnterior, anterior.copy(alpha = 0.6f), discontinua = true), SerieLinea(m.acumulado, actual)),
-                listOf("1", "${(m.acumulado.size + 1) / 2}", "${m.acumulado.size}"),
-                "Gasto acumulado: ${formatearEuros(m.acumulado.lastOrNull() ?: 0)} este mes y ${formatearEuros(m.acumuladoAnterior.lastOrNull() ?: 0)} el mes anterior",
+                etiquetasDias(dias),
+                "Gasto acumulado: ${formatearEuros(m.acumulado.lastOrNull() ?: 0, discreto = e.discreto)} este mes y ${formatearEuros(m.acumuladoAnterior.lastOrNull() ?: 0, discreto = e.discreto)} el mes anterior",
                 ejeY = true, discreto = e.discreto,
                 nombres = listOf(nombreMes(e.sel.mes.minusMonths(1)), nombreMes(e.sel.mes)),
-                etiquetaPunto = { "Día ${it + 1}" },
+                etiquetaPunto = { "Día ${it + 1}" }, puntos = dias,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Espacio.l, Alignment.CenterHorizontally)) {
                 Leyenda(actual, nombreMes(e.sel.mes))
@@ -201,7 +188,7 @@ private fun Reparto(grupos: List<GrupoGasto>, porCategoria: Boolean, discreto: B
             FilterChip(selected = porCategoria, onClick = { alCambiar(true) }, label = { Text("Por categoría") })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.l)) {
-            GraficoDonut(partes, colores, "Reparto: " + partes.joinToString { "${it.first} ${formatearEuros(it.second)}" }, lado = 132.dp)
+            GraficoDonut(partes, colores, "Reparto: " + partes.joinToString { "${it.first} ${formatearEuros(it.second, discreto = discreto)}" }, lado = 132.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 partes.forEachIndexed { i, (n, v) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -469,7 +456,7 @@ private fun LazyListScope.pestanaDonde(e: EstadoEst, vm: EstadisticasViewModel, 
     val maximo = e.ranking.maxOfOrNull { it.total }?.coerceAtLeast(1) ?: 1
     items(e.ranking, key = { it.nombre }) { g ->
         val fraccion by animateFloatAsState((g.total.toFloat() / maximo).coerceIn(0.02f, 1f), label = "barra")
-        Tarjeta(Modifier.animateItem().clickable { alTienda(g.nombre) }) {
+        Tarjeta(Modifier.animateItem().clip(MaterialTheme.shapes.medium).clickable { alTienda(g.nombre) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(g.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(formatearEuros(g.total, discreto = e.discreto), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -510,11 +497,6 @@ private fun LineaTexto(titulo: String, valor: String) {
         Text(titulo, style = MaterialTheme.typography.bodyLarge, color = LocalColoresSycee.current.textoSuave, modifier = Modifier.weight(1f))
         Text(valor, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
     }
-}
-
-@Composable
-private fun Cifra(valor: Long, discreto: Boolean, modifier: Modifier, color: Color = Color.Unspecified) {
-    Text(formatearEuros(valor, discreto = discreto).removeSuffix(" €"), style = MaterialTheme.typography.bodyMedium, color = color, textAlign = TextAlign.End, modifier = modifier, maxLines = 1)
 }
 
 @Composable

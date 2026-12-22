@@ -58,14 +58,6 @@ fun variacionPorMil(actual: Long, anterior: Long): Int? {
     return porMil(actual - anterior, anterior)
 }
 
-/** Lo ahorrado en el año: suma de los balances de sus meses (= balance del año entero). */
-fun ahorradoEnAnio(
-    anio: Int,
-    gastos: List<MovGasto>,
-    reembolsos: List<MovReembolso>,
-    ingresos: List<MovIngreso>,
-): Long = resumen(LocalDate.of(anio, 1, 1), LocalDate.of(anio, 12, 31), gastos, reembolsos, ingresos).balance
-
 /** Lo que te deben, agrupado por persona (clave `null` = sin persona asignada). */
 fun teDeben(
     gastos: List<MovGasto>,

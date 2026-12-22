@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -70,7 +69,6 @@ import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMovimiento
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Tarjeta
 import io.github.alexcorrea2001lemon.sycee.ui.comun.fechaLarga
-import io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes
 import io.github.alexcorrea2001lemon.sycee.ui.theme.Espacio
 import io.github.alexcorrea2001lemon.sycee.ui.theme.LocalColoresSycee
 import java.time.LocalDate
@@ -287,8 +285,8 @@ private fun CeldaDia(celda: Celda, discreto: Boolean, modifier: Modifier, alPuls
     val dia = celda.dia
     val descripcion = buildString {
         append(fechaLarga(celda.fecha))
-        if (dia != null && dia.gasto != 0L) append(", gasto ${formatearEuros(dia.gasto)}")
-        if (dia != null && dia.ingreso != 0L) append(", ingresos ${formatearEuros(dia.ingreso)}")
+        if (dia != null && dia.gasto != 0L) append(", gasto ${formatearEuros(dia.gasto, discreto = discreto)}")
+        if (dia != null && dia.ingreso != 0L) append(", ingresos ${formatearEuros(dia.ingreso, discreto = discreto)}")
         if (dia?.previsto == true) append(", con movimientos previstos")
         if (celda.esHoy) append(", hoy")
     }

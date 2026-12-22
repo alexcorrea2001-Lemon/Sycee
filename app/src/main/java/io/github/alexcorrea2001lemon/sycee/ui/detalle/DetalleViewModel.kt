@@ -82,8 +82,6 @@ class DetalleViewModel @Inject constructor(
 
     fun devueltoEntero() = viewModelScope.launch { repo.devueltoEntero(id) }
     fun borrarReembolso(rid: String) = viewModelScope.launch { repo.borrarReembolso(rid) }
-    fun editarReembolso(rid: String, importe: Long, fecha: LocalDate?, personaId: String?, nota: String) =
-        viewModelScope.launch { repo.editarReembolso(rid, importe, fecha, personaId, nota) }
     /** Apunta hoy otro gasto igual y lo abre. */
     fun repetirHoy(alTerminar: (String) -> Unit) = viewModelScope.launch {
         val nuevo = repo.repetirGasto(id, reloj.hoy())

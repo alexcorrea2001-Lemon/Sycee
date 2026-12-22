@@ -1,23 +1,18 @@
 package io.github.alexcorrea2001lemon.sycee.ui.ajustes
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import io.github.alexcorrea2001lemon.sycee.ui.comun.fechaLarga
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -27,11 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import io.github.alexcorrea2001lemon.sycee.ui.comun.DialogoSycee
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,13 +32,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,19 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Switch
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,21 +58,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alexcorrea2001lemon.sycee.BuildConfig
 import io.github.alexcorrea2001lemon.sycee.data.actualizar.esMasNueva
-import io.github.alexcorrea2001lemon.sycee.data.icono.IconoApp
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporte
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.ImagenLogo
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Tarjeta
 import io.github.alexcorrea2001lemon.sycee.ui.formulario.DialogoNombre
 import io.github.alexcorrea2001lemon.sycee.ui.formulario.textoImporte
-import io.github.alexcorrea2001lemon.sycee.ui.theme.Acento
 import io.github.alexcorrea2001lemon.sycee.ui.theme.Espacio
 import io.github.alexcorrea2001lemon.sycee.ui.theme.LocalColoresSycee
-import io.github.alexcorrea2001lemon.sycee.ui.theme.Logo
 import io.github.alexcorrea2001lemon.sycee.ui.theme.ModoAcento
-import io.github.alexcorrea2001lemon.sycee.ui.theme.TamanoTexto
-import io.github.alexcorrea2001lemon.sycee.ui.theme.Tema
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -109,12 +86,13 @@ fun AjustesScreen(vm: AjustesViewModel, alVolver: () -> Unit, ir: (String) -> Un
     val numTiendas by vm.numTiendas.collectAsStateWithLifecycle()
     val pagosAlMes by vm.pagosAlMes.collectAsStateWithLifecycle()
     var buscar by rememberSaveable { mutableStateOf("") }
+    val ctx = LocalContext.current
     val R = io.github.alexcorrea2001lemon.sycee.ui.nav.Rutas
     val entradas = listOf(
         EntradaAjuste("Tus datos", Iconos.Nube, "Tu Drive", "Sincroniza con Google Drive y guarda copias de seguridad", R.DRIVE, "google sincronizar copia nube hoja excel"),
         EntradaAjuste("Tus datos", Iconos.Descargar, "Datos", "Importar Excel, exportar a CSV, papelera y copia en archivo", R.DATOS, "importar exportar excel csv papelera borrado restaurar copia archivo"),
-        EntradaAjuste("Dinero", Iconos.Euro, "Sueldo", a.sueldoHabitual?.let { "Habitual: ${formatearEuros(it)} · se cobra a final de mes" } ?: "Sin configurar", R.SUELDO, "nomina salario ingreso"),
-        EntradaAjuste("Dinero", Iconos.Repetir, "Pagos y cobros fijos", pagosAlMes?.takeIf { it.first > 0 }?.let { (n, mes) -> "${if (n == 1) "1 pago" else "$n pagos"} · ${formatearEuros(mes)} al mes" } ?: "Suscripciones, gimnasio, lo que cobras cada mes…", R.PAGOS, "suscripcion recibo cada mes fijo pagos mensuales ingreso cobro"),
+        EntradaAjuste("Dinero", Iconos.Euro, "Sueldo", a.sueldoHabitual?.let { "Habitual: ${euros(it)} · se cobra a final de mes" } ?: "Sin configurar", R.SUELDO, "nomina salario ingreso"),
+        EntradaAjuste("Dinero", Iconos.Repetir, "Pagos y cobros fijos", pagosAlMes?.takeIf { it.first > 0 }?.let { (n, mes) -> "${if (n == 1) "1 pago" else "$n pagos"} · ${euros(mes)} al mes" } ?: "Suscripciones, gimnasio, lo que cobras cada mes…", R.PAGOS, "suscripcion recibo cada mes fijo pagos mensuales ingreso cobro"),
         EntradaAjuste("Dinero", Iconos.Estadisticas, "Presupuestos", "Límites de gasto al mes", R.PRESUPUESTOS, "limite tope ahorro"),
         EntradaAjuste("Dinero", Iconos.Persona, "Personas", when (personas.size) { 0 -> "Quién te devuelve el dinero"; 1 -> "1 persona · quién te devuelve el dinero"; else -> "${personas.size} personas · quién te devuelve el dinero" }, R.PERSONAS, "deben deuda devolver amigos familia"),
         EntradaAjuste("Dinero", Iconos.Bolsa, "Tiendas", numTiendas?.takeIf { it > 0 }?.let { "${if (it == 1) "1 tienda" else "$it tiendas"} · buscar, unir y renombrar" } ?: "Unir nombres repetidos o cambiarlos", R.TIENDAS, "comercio lugar duplicados unir"),
@@ -131,7 +109,7 @@ fun AjustesScreen(vm: AjustesViewModel, alVolver: () -> Unit, ir: (String) -> Un
                 Button(onClick = { ir(R.ACERCA) }) { Text("Ver la actualización") }
             }
         }
-        if (buscar.isBlank()) ResumenAjustes(a, alDiscreto = { vm.discreto(!a.modoDiscreto) }, ir = ir)
+        if (buscar.isBlank()) ResumenAjustes(a, alDiscreto = { cambiarDiscreto(ctx, vm, !a.modoDiscreto) }, ir = ir)
         // Buscador: escribe «drive», «huella», «presupuesto»…
         androidx.compose.material3.TextField(
             value = buscar, onValueChange = { buscar = it }, singleLine = true,
@@ -198,7 +176,7 @@ fun SueldoScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
             a.sueldoHabitual?.let { s ->
                 val fin = remember { java.time.YearMonth.now().atEndOfMonth() }
                 Text(
-                    "Próximo previsto: ${fechaLarga(fin).replaceFirstChar { it.lowercase() }} · ${formatearEuros(s)}",
+                    "Próximo previsto: ${fechaLarga(fin).replaceFirstChar { it.lowercase() }} · ${euros(s)}",
                     style = MaterialTheme.typography.bodyMedium, color = c.ingreso, fontWeight = FontWeight.Medium,
                 )
             }
@@ -269,14 +247,14 @@ fun PersonasScreen(
         if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.restaurarPersona(p)
     }
 
-    PantallaAjustes("Personas", alVolver) {
+    PantallaAjustes("Personas", alVolver, conOjo = true) {
         val total = deudas.orEmpty().sumOf { it.total }
         val conDeuda = deudas.orEmpty().count { it.total > 0 }
-        Tarjeta(fondo = c.heroe, modifier = Modifier.clickable(onClickLabel = "Ver lo que te deben", onClick = alDeben)) {
+        Tarjeta(fondo = c.heroe, modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = "Ver lo que te deben", onClick = alDeben)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Te deben en total", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
-                    Text(formatearEuros(total), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold, color = if (total > 0) c.aviso else MaterialTheme.colorScheme.onSurface)
+                    Text(euros(total), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold, color = if (total > 0) c.aviso else MaterialTheme.colorScheme.onSurface)
                     Text(
                         when (conDeuda) { 0 -> "Nadie te debe nada"; 1 -> "1 persona con algo pendiente"; else -> "$conDeuda personas con algo pendiente" },
                         style = MaterialTheme.typography.bodySmall, color = c.textoSuave,
@@ -305,7 +283,7 @@ fun PersonasScreen(
                     }
                     if (d != null && d.total > 0) {
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(formatearEuros(d.total), style = MaterialTheme.typography.bodyLarge.merge(tnum), fontWeight = FontWeight.SemiBold, color = c.aviso)
+                            Text(euros(d.total), style = MaterialTheme.typography.bodyLarge.merge(tnum), fontWeight = FontWeight.SemiBold, color = c.aviso)
                             Text("te debe", style = MaterialTheme.typography.labelSmall, color = c.textoSuave)
                         }
                     } else {
@@ -335,7 +313,7 @@ fun PersonasScreen(
         io.github.alexcorrea2001lemon.sycee.ui.comun.PanelSycee(alCerrar = cerrar) {
             io.github.alexcorrea2001lemon.sycee.ui.comun.CabeceraPanel(
                 { io.github.alexcorrea2001lemon.sycee.ui.comun.AvatarIniciales(io.github.alexcorrea2001lemon.sycee.ui.tiendas.iniciales(p.nombre), tam = 56.dp) },
-                p.nombre, if (d != null && d.total > 0) "Te debe ${formatearEuros(d.total)}" else "Al día: no te debe nada",
+                p.nombre, if (d != null && d.total > 0) "Te debe ${euros(d.total)}" else "Al día: no te debe nada",
             )
             if (d != null && d.deudas.isNotEmpty()) {
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -347,7 +325,7 @@ fun PersonasScreen(
                                     Text(x.concepto.ifBlank { "Sin concepto" }, style = MaterialTheme.typography.bodyMedium)
                                     Text(io.github.alexcorrea2001lemon.sycee.ui.comun.fechaCorta(x.fecha), style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
                                 }
-                                Text(formatearEuros(x.falta), style = MaterialTheme.typography.bodyMedium.merge(tnum), fontWeight = FontWeight.Medium)
+                                Text(euros(x.falta), style = MaterialTheme.typography.bodyMedium.merge(tnum), fontWeight = FontWeight.Medium)
                             }
                         }
                         if (d.deudas.size > 6) Text("y ${d.deudas.size - 6} más", style = MaterialTheme.typography.bodySmall, color = c.textoSuave, modifier = Modifier.padding(bottom = Espacio.s))

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePickerDialog
@@ -31,9 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,7 +68,7 @@ private enum class Periodo(val nombre: String) { MES("Este mes"), MES_ANTERIOR("
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun InformesScreen(vm: InformesViewModel, snackbar: SnackbarHostState, alAjustes: () -> Unit, relleno: PaddingValues, alVolver: (() -> Unit)? = null) {
+fun InformesScreen(vm: InformesViewModel, snackbar: SnackbarHostState, relleno: PaddingValues, alVolver: () -> Unit) {
     val e by vm.estado.collectAsStateWithLifecycle()
     val personas by vm.personas.collectAsStateWithLifecycle()
     val c = LocalColoresSycee.current
@@ -116,9 +112,8 @@ fun InformesScreen(vm: InformesViewModel, snackbar: SnackbarHostState, alAjustes
     ) {
         item {
             Row(Modifier.statusBarsPadding().padding(start = Espacio.s, top = Espacio.s), verticalAlignment = Alignment.CenterVertically) {
-                if (alVolver != null) IconButton(onClick = alVolver) { Icon(Iconos.Atras, "Volver") }
+                IconButton(onClick = alVolver) { Icon(Iconos.Atras, "Volver") }
                 Text("Informes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (alVolver == null) IconButton(onClick = alAjustes) { Icon(Iconos.Ajustes, "Ajustes") }
             }
         }
         item {

@@ -4,7 +4,6 @@ package io.github.alexcorrea2001lemon.sycee.ui.nav
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -76,7 +74,6 @@ import io.github.alexcorrea2001lemon.sycee.ui.ajustes.DatosScreen
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.PersonasScreen
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.SueldoScreen
 import io.github.alexcorrea2001lemon.sycee.ui.calendario.CalendarioScreen
-import io.github.alexcorrea2001lemon.sycee.ui.comun.EstadoVacio
 import io.github.alexcorrea2001lemon.sycee.ui.estadisticas.EstadisticasScreen
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.rememberHaptica
@@ -111,6 +108,8 @@ fun AppSycee(ajustes: Ajustes, alTerminarBienvenida: (Long?, String?) -> Unit) {
     val esPrincipal = ruta in Rutas.PRINCIPALES
     var menuAbierto by rememberSaveable { mutableStateOf(false) }
     val haptica = rememberHaptica()
+    // Al cambiar de pantalla el menú + se cierra: si no, la nueva se quedaba a oscuras.
+    LaunchedEffect(ruta) { if (ruta != null) menuAbierto = false }
     // «Nuevo gasto» / «Nuevo ingreso» desde el icono o el widget
     val actividadApp = androidx.compose.ui.platform.LocalContext.current.actividad()
     if (actividadApp != null) {
@@ -140,9 +139,8 @@ fun AppSycee(ajustes: Ajustes, alTerminarBienvenida: (Long?, String?) -> Unit) {
             }
         },
         floatingActionButton = {
-            // Al bajar por una lista el botón + se esconde para no tapar nada; al subir vuelve.
             AnimatedVisibility(
-                (ruta == Rutas.INICIO || ruta == Rutas.MOVIMIENTOS) && true,
+                ruta == Rutas.INICIO || ruta == Rutas.MOVIMIENTOS,
                 enter = scaleIn(spring(dampingRatio = 0.7f, stiffness = 500f)) + fadeIn(),
                 exit = scaleOut(tween(150)) + fadeOut(tween(150)),
             ) {
@@ -191,6 +189,7 @@ fun AppSycee(ajustes: Ajustes, alTerminarBienvenida: (Long?, String?) -> Unit) {
         }
         }
         }
+        if (menuAbierto) androidx.activity.compose.BackHandler { menuAbierto = false }
         // Con el menú + abierto, lo de detrás se oscurece bastante: así las opciones se leen bien.
         AnimatedVisibility(menuAbierto, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
             Box(
@@ -209,7 +208,6 @@ private fun NavGraphBuilder.grafo(nav: NavHostController, snackbar: SnackbarHost
         InicioScreen(
             hiltViewModel(), ::abrirGasto, ::abrirIngreso,
             alVerTodos = { irAPestana(nav, Rutas.MOVIMIENTOS) },
-            alBuscar = { irAPestana(nav, Rutas.MOVIMIENTOS) },
             alAjustes = { nav.navigate(Rutas.AJUSTES) },
             alAnadirGasto = { nav.navigate(Rutas.gasto()) },
             alDrive = { nav.navigate(Rutas.DRIVE) },
@@ -230,10 +228,10 @@ private fun NavGraphBuilder.grafo(nav: NavHostController, snackbar: SnackbarHost
         )
     }
     pantalla(Rutas.ESTADISTICAS) {
-        EstadisticasScreen(hiltViewModel(), ::abrirGasto, { nav.navigate(Rutas.AJUSTES) }, relleno, alInformes = { nav.navigate(Rutas.INFORMES) }, alTienda = { nav.navigate(Rutas.tienda(it)) })
+        EstadisticasScreen(hiltViewModel(), { nav.navigate(Rutas.AJUSTES) }, relleno, alInformes = { nav.navigate(Rutas.INFORMES) }, alTienda = { nav.navigate(Rutas.tienda(it)) })
     }
     pantalla(Rutas.INFORMES) {
-        io.github.alexcorrea2001lemon.sycee.ui.informes.InformesScreen(hiltViewModel(), snackbar, { nav.navigate(Rutas.AJUSTES) }, relleno, alVolver = { nav.popBackStack() })
+        io.github.alexcorrea2001lemon.sycee.ui.informes.InformesScreen(hiltViewModel(), snackbar, relleno, alVolver = { nav.popBackStack() })
     }
 
     pantalla(Rutas.DETALLE, listOf(navArgument("id") { type = NavType.StringType })) {

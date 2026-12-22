@@ -1,5 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.deben
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -34,7 +35,6 @@ import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.data.repo.devuelto
 import io.github.alexcorrea2001lemon.sycee.data.repo.falta
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.Estado
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.PantallaAjustes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Avatar
 import io.github.alexcorrea2001lemon.sycee.ui.comun.EstadoVacio
@@ -96,14 +96,14 @@ fun DebenScreen(vm: DebenViewModel, snackbar: SnackbarHostState, alAbrirGasto: (
     var abierta by remember { mutableStateOf<String?>(null) }
     var pagando by remember { mutableStateOf<PersonaDeuda?>(null) }
 
-    PantallaAjustes("Te deben", alVolver) {
+    PantallaAjustes("Te deben", alVolver, conOjo = true) {
         val l = lista.orEmpty()
         if (lista != null && l.isEmpty()) {
             Tarjeta { EstadoVacio(Iconos.Check, "Nadie te debe nada", "Cuando pagues algo por otra persona aparecerá aquí hasta que te lo devuelva.") }
         } else if (l.isNotEmpty()) {
             Tarjeta(fondo = c.heroe) {
                 Text("En total te deben", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
-                Text(formatearEuros(l.sumOf { it.total }), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = c.aviso)
+                Text(euros(l.sumOf { it.total }), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = c.aviso)
             }
             l.forEach { p ->
                 val clave = p.personaId ?: "-"
@@ -118,7 +118,7 @@ fun DebenScreen(vm: DebenViewModel, snackbar: SnackbarHostState, alAbrirGasto: (
                             Text(if (p.deudas.size == 1) "1 cosa pendiente" else "${p.deudas.size} cosas pendientes", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
                             p.diasDevolucion?.let { Text(io.github.alexcorrea2001lemon.sycee.domain.calculo.textoDevolucion(it), style = MaterialTheme.typography.bodySmall, color = c.textoSuave) }
                         }
-                        Text(formatearEuros(p.total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.aviso)
+                        Text(euros(p.total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.aviso)
                     }
                     AnimatedVisibility(abierta == clave) {
                         Column {
@@ -128,11 +128,11 @@ fun DebenScreen(vm: DebenViewModel, snackbar: SnackbarHostState, alAbrirGasto: (
                                     Column(Modifier.weight(1f)) {
                                         Text(d.concepto, style = MaterialTheme.typography.bodyLarge)
                                         Text(
-                                            "${FECHA.format(d.fecha)} · ${formatearEuros(d.esperado)}" + if (d.devuelto > 0) " · devuelto ${formatearEuros(d.devuelto)}" else "",
+                                            "${FECHA.format(d.fecha)} · ${euros(d.esperado)}" + if (d.devuelto > 0) " · devuelto ${euros(d.devuelto)}" else "",
                                             style = MaterialTheme.typography.bodySmall, color = c.textoSuave,
                                         )
                                     }
-                                    Text(formatearEuros(d.falta), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(euros(d.falta), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -147,7 +147,7 @@ fun DebenScreen(vm: DebenViewModel, snackbar: SnackbarHostState, alAbrirGasto: (
         DialogoSycee(
             onDismissRequest = { pagando = null },
             title = { Text("¿${p.nombre} te lo ha pagado todo?") },
-            text = { Text("Se apunta que te ha devuelto ${formatearEuros(p.total)} hoy, repartido en sus ${p.deudas.size} gastos.") },
+            text = { Text("Se apunta que te ha devuelto ${euros(p.total)} hoy, repartido en sus ${p.deudas.size} gastos.") },
             confirmButton = {
                 Button(onClick = {
                     pagando = null

@@ -88,12 +88,6 @@ class EstadisticasTest {
         assertEquals(listOf("ocio", "alimentacion", "Sin categoría"), c.map { it.nombre })
     }
 
-    @Test fun diaDeMasGasto() {
-        val gs = listOf(g("1", d(1, 3), 300), g("2", d(1, 3), 200), g("3", d(1, 9), 400))
-        assertEquals(d(1, 3) to 500L, diaMasGasto(gs, emptyList()))
-        assertNull(diaMasGasto(emptyList(), emptyList()))
-    }
-
     @Test fun calendarioConGastoNegativoYPrevistos() {
         val gs = listOf(g("1", d(1, 3), 1000), g("2", d(1, 4), 500, Estado.PREVISTO))
         val ins = listOf(MovIngreso(d(1, 31), 9000, estado = Estado.PREVISTO), MovIngreso(d(1, 3), 700))
@@ -107,10 +101,8 @@ class EstadisticasTest {
         val a = resumenAnual(2030, emptyList(), emptyList(), emptyList())
         val b = resumenAnual(2031, listOf(g("1", d(1, 1, 2031), 23000)), emptyList(), emptyList())
         val c = Comparacion(a, b)
-        assertEquals(23000L, c.diferenciaGasto)
         assertNull(c.porMilGasto)
         val c2 = Comparacion(b, b)
-        assertEquals(0L, c2.diferenciaGasto)
         assertEquals(0, c2.porMilGasto)
     }
 }

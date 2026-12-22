@@ -27,7 +27,9 @@ data class GrupoDia(val fecha: LocalDate, val total: Long, val filas: List<FilaM
 
 /** Sin tildes ni mayúsculas: «Café» → «cafe». */
 fun normalizar(s: String): String =
-    Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+    Normalizer.normalize(s, Normalizer.Form.NFD).replace(TILDES, "").lowercase()
+
+private val TILDES = Regex("\\p{Mn}+")
 
 private val NUM = """\d+(?:[.,]\d{1,2})?"""
 private val MAYOR_MENOR = Regex("^([<>])\\s*($NUM)$")

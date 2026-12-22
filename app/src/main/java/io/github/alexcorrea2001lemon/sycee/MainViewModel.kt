@@ -1,5 +1,7 @@
 package io.github.alexcorrea2001lemon.sycee
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,7 +26,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val ajustesRepo: AjustesRepo,
     private val repo: MovimientosRepo,
     private val reloj: Reloj,
@@ -38,20 +40,13 @@ class MainViewModel @Inject constructor(
     val categorias: StateFlow<Map<String, io.github.alexcorrea2001lemon.sycee.data.db.CategoriaEntity>> =
         repo.categorias().map { l -> l.associateBy { it.id } }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** Va antes de `init`: lo usa la tarea que se lanza ahí. */
+    private val turno = Mutex()
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             repo.prepararDatos()
-            // Mantenimiento una vez al día (no en cada apertura): el arranque queda libre.
-            val hoy = reloj.hoy().toEpochDay()
-            if (ajustesRepo.ultimoMantenimiento() != hoy) {
-                runCatching { repo.purgarPapelera() }
-                runCatching { repo.unificarTiendasIguales() }
-                runCatching { repo.completarCategorias() }
-                runCatching { repo.asegurarPagosPrevistos(reloj.hoy()) }
-                runCatching { repo.asegurarIngresosPrevistos(reloj.hoy()) }
-                ajustesRepo.ultimoMantenimiento(hoy)
-                io.github.alexcorrea2001lemon.sycee.ui.widget.WidgetBalance.actualizar(context) // cambio de día / de mes
-            }
+            mantenimientoDiario()
             actualizador.limpiar()
             // Si ya está instalada la versión que se anunciaba (o una posterior), se quita el aviso.
             val anunciada = ajustesRepo.ajustes.first().versionDisponible
@@ -85,6 +80,22 @@ class MainViewModel @Inject constructor(
                 TrabajoActualizaciones.programar(context, it && !BuildConfig.DEBUG)
             }
         }
+    }
+
+    fun alVolver() { viewModelScope.launch(Dispatchers.IO) { mantenimientoDiario() } }
+
+    /** Una vez al día (no en cada apertura): el arranque queda libre. */
+    private suspend fun mantenimientoDiario() = turno.withLock {
+        val hoy = reloj.hoy()
+        if (ajustesRepo.ultimoMantenimiento() == hoy.toEpochDay()) return@withLock
+        runCatching { repo.purgarPapelera() }
+        runCatching { repo.unificarTiendasIguales() }
+        runCatching { repo.completarCategorias() }
+        runCatching { repo.asegurarPagosPrevistos(hoy) }
+        runCatching { repo.asegurarIngresosPrevistos(hoy) }
+        runCatching { repo.asegurarSueldoPrevisto(hoy, ajustesRepo.ajustes.first().sueldoHabitual) }
+        ajustesRepo.ultimoMantenimiento(hoy.toEpochDay())
+        io.github.alexcorrea2001lemon.sycee.ui.widget.WidgetBalance.actualizar(context) // cambio de día / de mes
     }
 
     /** Tras editar un gasto: aviso con «Deshacer» (vive aquí para seguir aunque se cierre el formulario). */

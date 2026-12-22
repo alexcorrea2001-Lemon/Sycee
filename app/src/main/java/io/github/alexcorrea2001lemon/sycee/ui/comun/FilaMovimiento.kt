@@ -1,7 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.comun
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,15 +88,15 @@ fun IngresoEntity.aFila(): FilaMov = FilaMov(
 )
 
 @Composable
-fun EtiquetaDe(e: EtiquetaMov) {
+fun EtiquetaDe(e: EtiquetaMov, discreto: Boolean) {
     val c = LocalColoresSycee.current
     val esquema = MaterialTheme.colorScheme
     when (e) {
         EtiquetaMov.DevueltoTotal -> Etiqueta("Devuelto 100 %", c.ingresoFondo, c.ingreso)
-        is EtiquetaMov.Parcial -> Etiqueta("Te devolvieron ${formatearEuros(e.devuelto)}", c.avisoFondo, c.aviso)
+        is EtiquetaMov.Parcial -> Etiqueta("Te devolvieron ${formatearEuros(e.devuelto, discreto = discreto)}", c.avisoFondo, c.aviso)
         is EtiquetaMov.TeDeben -> Etiqueta(e.persona?.let { "Te deben · $it" } ?: "Te deben", c.avisoFondo, c.aviso)
         EtiquetaMov.Previsto -> Etiqueta("Previsto", esquema.surfaceVariant, c.textoSuave)
-        is EtiquetaMov.AFavor -> Etiqueta("+${formatearEuros(e.cantidad)} a tu favor", c.ingresoFondo, c.ingreso)
+        is EtiquetaMov.AFavor -> Etiqueta("+${formatearEuros(e.cantidad, discreto = discreto)} a tu favor", c.ingresoFondo, c.ingreso)
     }
 }
 
@@ -123,7 +122,7 @@ fun FilaMovimiento(
                 if (f.conNotas) androidx.compose.material3.Icon(Iconos.Nota, "Tiene notas", Modifier.size(14.dp), tint = c.textoSuave)
             }
             Text(f.subtitulo, style = MaterialTheme.typography.bodySmall, color = c.textoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            f.etiqueta?.let { EtiquetaDe(it) }
+            f.etiqueta?.let { EtiquetaDe(it, discreto) }
         }
         Column(horizontalAlignment = Alignment.End) {
             val texto = when {

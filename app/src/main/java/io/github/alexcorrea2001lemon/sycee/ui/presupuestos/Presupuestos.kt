@@ -1,5 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.presupuestos
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.LocalDiscreto
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ fun nombrePresupuesto(e: EstadoPresupuesto, categorias: Map<String, String>): St
 
 /** Barra de un presupuesto, con muelle al crecer. Verde, ámbar al 80 % y roja al pasarse. */
 @Composable
-fun BarraPresupuesto(e: EstadoPresupuesto, nombre: String, discreto: Boolean = false) {
+fun BarraPresupuesto(e: EstadoPresupuesto, nombre: String, discreto: Boolean = LocalDiscreto.current) {
     val c = LocalColoresSycee.current
     val color = when (e.nivel) { Nivel.BIEN -> MaterialTheme.colorScheme.primary; Nivel.CERCA -> c.aviso; Nivel.PASADO -> c.gasto }
     val fraccion by animateFloatAsState((e.porMil / 1000f).coerceIn(0f, 1f), spring(dampingRatio = 0.8f, stiffness = 200f), label = "barra")
@@ -131,7 +132,7 @@ fun PresupuestosScreen(vm: PresupuestosViewModel, alVolver: () -> Unit) {
     var creando by remember { mutableStateOf(false) }
     val c = LocalColoresSycee.current
 
-    PantallaAjustes("Presupuestos", alVolver) {
+    PantallaAjustes("Presupuestos", alVolver, conOjo = true) {
         val l = lista.orEmpty()
         if (lista != null && l.isEmpty()) {
             Tarjeta {

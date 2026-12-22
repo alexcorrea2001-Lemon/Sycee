@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.ui.theme.Espacio
 import io.github.alexcorrea2001lemon.sycee.ui.theme.LocalColoresSycee
-import kotlin.math.roundToLong
 
 /** Vibración corta de confirmación. */
 @Composable
@@ -81,7 +80,7 @@ fun ImporteAnimado(
     var desde by remember { mutableLongStateOf(centimos) }
     var hasta by remember { mutableLongStateOf(centimos) }
     val progreso = remember { Animatable(1f) }
-    val mostrado = desde + ((hasta - desde) * progreso.value).roundToLong()
+    val mostrado = intermedio(desde, hasta, progreso.value)
     LaunchedEffect(centimos) {
         if (centimos != hasta) {
             desde = mostrado

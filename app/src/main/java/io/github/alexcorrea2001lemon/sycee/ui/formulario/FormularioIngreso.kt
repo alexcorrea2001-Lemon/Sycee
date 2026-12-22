@@ -49,7 +49,6 @@ import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.Estado
 import io.github.alexcorrea2001lemon.sycee.domain.calculo.TipoIngreso
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.ImporteInvalido
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporte
 import io.github.alexcorrea2001lemon.sycee.domain.dinero.leerImporteOperacion
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos

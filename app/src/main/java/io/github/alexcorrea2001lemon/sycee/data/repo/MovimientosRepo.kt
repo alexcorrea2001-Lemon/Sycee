@@ -1,5 +1,7 @@
 package io.github.alexcorrea2001lemon.sycee.data.repo
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import androidx.room.withTransaction
 import io.github.alexcorrea2001lemon.sycee.data.db.CategoriaEntity
 import io.github.alexcorrea2001lemon.sycee.data.db.GastoConReembolsos
@@ -64,11 +66,12 @@ data class IngresoInput(
     val cadaMes: Boolean? = null,
 )
 
-@Singleton
 const val DIAS_PAPELERA = 30
 
 /** Clave para comparar tiendas: sin mayúsculas, tildes, espacios ni signos («Bono bús» = «bonobus»). */
-fun claveTienda(s: String): String = claveTexto(s).replace(Regex("[^a-z0-9ñ]"), "")
+fun claveTienda(s: String): String = claveTexto(s).replace(NO_CLAVE, "")
+
+private val NO_CLAVE = Regex("[^a-z0-9ñ]")
 
 /** Una tienda con cuántas veces se ha comprado, cuánto en total y la fecha del último gasto. */
 data class TiendaResumen(val nombre: String, val veces: Int, val total: Long, val ultima: java.time.LocalDate? = null)
@@ -83,6 +86,7 @@ fun interface AvisoCambios {
     fun cambio()
 }
 
+@Singleton
 class MovimientosRepo @Inject constructor(
     private val db: SyceeDb,
     private val reloj: Reloj,
@@ -106,6 +110,10 @@ class MovimientosRepo @Inject constructor(
 
     fun todo(): Flow<DatosPeriodo> =
         combine(db.gastos().todos(), db.ingresos().todos()) { g, i -> DatosPeriodo(g, i) }
+
+    /** Todo lo previsto y sin confirmar, sea del mes o del año que sea. */
+    fun gastosPrevistos(): Flow<List<GastoEntity>> = db.gastos().previstos()
+    fun ingresosPrevistos(): Flow<List<IngresoEntity>> = db.ingresos().previstos()
 
     fun conDevolucion(): Flow<List<GastoConReembolsos>> = db.gastos().conDevolucion()
     fun gasto(id: String): Flow<GastoConReembolsos?> = db.gastos().observar(id)
@@ -296,29 +304,6 @@ class MovimientosRepo @Inject constructor(
         anotar("gasto", id, "restaurado", null, null)
     }
 
-    suspend fun repetirHoy(gastoId: String): String {
-        val o = requireNotNull(db.gastos().obtener(gastoId)) { "No existe el gasto $gastoId" }
-        return guardarGasto(
-            GastoInput(
-                fecha = reloj.hoy(), concepto = o.concepto, tienda = o.tienda, categoriaId = o.categoriaId,
-                importe = o.importe, meLoDevuelven = o.meLoDevuelven, personaId = o.personaId,
-                esperado = o.importeEsperado, notas = o.notas,
-            ),
-        )
-    }
-
-    /** Copia exacta con la MISMA fecha y un código nuevo (botón «Duplicar»). */
-    suspend fun duplicarGasto(gastoId: String): String {
-        val o = requireNotNull(db.gastos().obtener(gastoId)) { "No existe el gasto $gastoId" }
-        return guardarGasto(
-            GastoInput(
-                fecha = o.fecha, concepto = o.concepto, tienda = o.tienda, categoriaId = o.categoriaId,
-                importe = o.importe, meLoDevuelven = o.meLoDevuelven, personaId = o.personaId,
-                esperado = o.importeEsperado, notas = o.notas,
-            ),
-        )
-    }
-
     suspend fun confirmarGasto(id: String, fecha: LocalDate, importe: Long) = db.withTransaction {
         val g = requireNotNull(db.gastos().obtener(id))
         val nuevo = g.copy(fecha = fecha, importe = importe, estado = Estado.CONFIRMADO, updatedAt = reloj.ahoraMs())
@@ -331,11 +316,6 @@ class MovimientosRepo @Inject constructor(
     suspend fun anadirReembolso(gastoId: String, importe: Long, fecha: LocalDate?, personaId: String?, nota: String = ""): String =
         db.withTransaction { crearReembolso(gastoId, importe, fecha, personaId, nota) }
 
-    suspend fun editarReembolso(id: String, importe: Long, fecha: LocalDate?, personaId: String?, nota: String) = db.withTransaction {
-        val r = requireNotNull(db.reembolsos().obtener(id))
-        db.reembolsos().guardar(r.copy(importe = importe, fecha = fecha, personaId = personaId, nota = nota, updatedAt = reloj.ahoraMs()))
-        if (r.importe != importe) anotar("gasto", r.gastoId, "reembolso ${r.codigo}", formatearEuros(r.importe), formatearEuros(importe))
-    }
 
     suspend fun borrarReembolso(id: String) = db.withTransaction {
         val r = requireNotNull(db.reembolsos().obtener(id))
@@ -400,13 +380,21 @@ class MovimientosRepo @Inject constructor(
         db.ingresos().restaurar(id, reloj.ahoraMs()); anotar("ingreso", id, "restaurado", null, null)
     }
 
-    /** Crea el sueldo PREVISTO del mes de [hoy] (último día) si hay sueldo habitual y aún no existe ninguno. */
+    /**
+     * Crea el sueldo PREVISTO del mes de [hoy] (último día) si hay sueldo habitual y aún no existe ninguno
+     * (tampoco uno previsto que hayas borrado). Si ya está previsto con otro importe, se pone el nuevo.
+     */
     suspend fun asegurarSueldoPrevisto(hoy: LocalDate, sueldoHabitual: Long?) {
         if (sueldoHabitual == null || sueldoHabitual <= 0) return
         db.withTransaction {
             val ym = YearMonth.from(hoy)
-            if (db.ingresos().contarTipoEntre(TipoIngreso.SUELDO, ym.atDay(1), ym.atEndOfMonth()) > 0) return@withTransaction
             val ahora = reloj.ahoraMs()
+            val previsto = db.ingresos().sueldoPrevisto(ym.atDay(1), ym.atEndOfMonth())
+            if (previsto != null) {
+                if (previsto.importe != sueldoHabitual) db.ingresos().guardar(previsto.copy(importe = sueldoHabitual, updatedAt = ahora))
+                return@withTransaction
+            }
+            if (db.ingresos().contarSueldos(ym.atDay(1), ym.atEndOfMonth()) > 0) return@withTransaction
             val i = IngresoEntity(
                 id = UUID.randomUUID().toString(), codigo = codigo("I", db.ingresos().maxCodigo()),
                 fecha = ym.atEndOfMonth(), concepto = "Sueldo", tipo = TipoIngreso.SUELDO,
@@ -415,6 +403,15 @@ class MovimientosRepo @Inject constructor(
             db.ingresos().guardar(i)
             anotar("ingreso", i.id, "previsto", null, i.codigo)
         }
+    }
+
+    /** Al quitar el sueldo habitual, el previsto de este mes (si no se ha confirmado) también se quita. */
+    suspend fun quitarSueldoPrevisto(hoy: LocalDate) = db.withTransaction {
+        val ym = YearMonth.from(hoy)
+        val i = db.ingresos().sueldoPrevisto(ym.atDay(1), ym.atEndOfMonth()) ?: return@withTransaction
+        db.ingresos().eliminar(listOf(i.id))
+        db.historial().eliminarDe(listOf(i.id))
+        aviso.cambio()
     }
 
     suspend fun confirmarIngreso(id: String, fecha: LocalDate, importe: Long) = db.withTransaction {
@@ -431,7 +428,6 @@ class MovimientosRepo @Inject constructor(
     suspend fun esIngresoFijo(i: IngresoEntity): Boolean = i.ingresoFijoId?.let { db.ingresosFijos().obtener(it) }?.let { it.deletedAt == null } == true
 
     suspend fun guardarIngresoFijo(f: IngresoFijoEntity) = db.withTransaction {
-        val previo = db.ingresosFijos().obtener(f.id)
         db.ingresosFijos().guardar(f.copy(dia = f.dia.coerceIn(1, 31), updatedAt = reloj.ahoraMs()))
         // Los previstos aún sin confirmar se ajustan (o desaparecen si se pausa).
         db.ingresosFijos().previstosDe(f.id).forEach { iid ->
@@ -442,7 +438,7 @@ class MovimientosRepo @Inject constructor(
                 i.copy(importe = f.importe, concepto = f.concepto, tipo = f.tipo, fecha = ym.atDay(f.dia.coerceIn(1, ym.lengthOfMonth())), updatedAt = reloj.ahoraMs()),
             )
         }
-        if (previo == null) aviso.cambio()
+        aviso.cambio()
     }
 
     /** Deja de existir; los ingresos ya cobrados se quedan, los previstos se quitan. */
@@ -452,6 +448,7 @@ class MovimientosRepo @Inject constructor(
         val previstos = db.ingresosFijos().previstosDe(id)
         db.ingresos().eliminar(previstos)
         db.historial().eliminarDe(previstos)
+        aviso.cambio()
     }
 
     /** Crea el ingreso PREVISTO de cada fijo activo para el mes de [hoy] si aún no tiene ninguno (tampoco uno borrado). */
@@ -499,9 +496,9 @@ class MovimientosRepo @Inject constructor(
         db.personas().guardar(p.copy(nombre = nombre.trim()))
         aviso.cambio()
     }
-    suspend fun borrarPersona(p: PersonaEntity) = db.personas().guardar(p.copy(deletedAt = reloj.ahoraMs()))
+    suspend fun borrarPersona(p: PersonaEntity) { db.personas().guardar(p.copy(deletedAt = reloj.ahoraMs())); aviso.cambio() }
     /** Deshace [borrarPersona]. */
-    suspend fun restaurarPersona(p: PersonaEntity) = db.personas().guardar(p.copy(deletedAt = null))
+    suspend fun restaurarPersona(p: PersonaEntity) { db.personas().guardar(p.copy(deletedAt = null)); aviso.cambio() }
 
     // ---------- Pagos mensuales ----------
 
@@ -509,7 +506,6 @@ class MovimientosRepo @Inject constructor(
     fun historialPago(id: String): Flow<List<GastoEntity>> = db.pagos().historial(id)
 
     suspend fun guardarPago(p: PagoMensualEntity) = db.withTransaction {
-        val previo = db.pagos().obtener(p.id)
         db.pagos().guardar(p.copy(dia = p.dia.coerceIn(1, 31), updatedAt = reloj.ahoraMs()))
         // Los previstos aún sin confirmar se ajustan al nuevo precio y día (o desaparecen si se pausa).
         db.pagos().previstosDe(p.id).forEach { gid ->
@@ -526,7 +522,7 @@ class MovimientosRepo @Inject constructor(
                 ),
             )
         }
-        if (previo == null) aviso.cambio()
+        aviso.cambio()
     }
 
     /** Deja de existir el pago; los gastos ya confirmados se quedan, los previstos se quitan. */
@@ -536,6 +532,7 @@ class MovimientosRepo @Inject constructor(
         val previstos = db.pagos().previstosDe(id)
         db.gastos().eliminar(previstos)
         db.historial().eliminarDe(previstos)
+        aviso.cambio()
     }
 
     /**
@@ -605,7 +602,7 @@ class MovimientosRepo @Inject constructor(
             .filterKeys { it.isNotEmpty() }
             .map { (n, l) -> TiendaResumen(n, l.size, l.sumOf { it.real }, l.maxOf { it.gasto.fecha }) }
             .sortedByDescending { it.veces }
-    }
+    }.flowOn(Dispatchers.Default)
 
     /**
      * Une varias tiendas en una (o renombra una): cambia los gastos, los pagos mensuales y los presupuestos.
@@ -646,7 +643,6 @@ class MovimientosRepo @Inject constructor(
         return c.id
     }
 
-    /** Guarda el orden elegido arrastrando (el de los chips del formulario y las listas). */
     /** «Repetir hoy»: un gasto nuevo igual (concepto, tienda, categoría, importe y a quién), sin notas ni devoluciones. */
     suspend fun repetirGasto(id: String, fecha: LocalDate): String {
         val g = requireNotNull(db.gastos().obtener(id))
@@ -658,6 +654,7 @@ class MovimientosRepo @Inject constructor(
         )
     }
 
+    /** Guarda el orden elegido arrastrando (el de los chips del formulario y las listas). */
     suspend fun ordenarCategorias(ids: List<String>) = db.withTransaction {
         val todas = db.categorias().volcar().associateBy { it.id }
         ids.forEachIndexed { n, id -> todas[id]?.takeIf { it.orden != n }?.let { db.categorias().guardar(it.copy(orden = n)) } }
@@ -683,8 +680,8 @@ class MovimientosRepo @Inject constructor(
     // ---------- Presupuestos ----------
 
     fun presupuestos(): Flow<List<PresupuestoEntity>> = db.presupuestos().todos()
-    suspend fun guardarPresupuesto(p: PresupuestoEntity) = db.presupuestos().guardar(p.copy(updatedAt = reloj.ahoraMs()))
-    suspend fun borrarPresupuesto(id: String) = db.presupuestos().borrar(id)
+    suspend fun guardarPresupuesto(p: PresupuestoEntity) { db.presupuestos().guardar(p.copy(updatedAt = reloj.ahoraMs())); aviso.cambio() }
+    suspend fun borrarPresupuesto(id: String) { db.presupuestos().borrar(id); aviso.cambio() }
 
     /** Cómo va cada presupuesto viendo el mes [ym] (los semanales, su semana; los anuales, el año de [ym]). */
     fun estadoPresupuestos(ym: YearMonth): Flow<List<EstadoPresupuesto>> {
@@ -698,7 +695,7 @@ class MovimientosRepo @Inject constructor(
                 d.gastos.map { GastoDePresupuesto(it.aMov(), it.gasto.tienda, it.gasto.categoriaId) },
                 d.movReembolsos, ym, hoy,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     suspend fun estadoPresupuestosAhora(ym: YearMonth): List<EstadoPresupuesto> = estadoPresupuestos(ym).first()
@@ -706,7 +703,7 @@ class MovimientosRepo @Inject constructor(
     // ---------- Papelera (30 días) ----------
 
     fun papeleraGastos(): Flow<List<GastoConReembolsos>> = db.gastos().borrados().map { l -> l.filter { it.gasto.estado == Estado.CONFIRMADO } }
-    fun papeleraIngresos(): Flow<List<IngresoEntity>> = db.ingresos().borrados()
+    fun papeleraIngresos(): Flow<List<IngresoEntity>> = db.ingresos().borrados().map { l -> l.filter { it.estado == Estado.CONFIRMADO } }
 
     /** Borra para siempre (con sus reembolsos e historial). */
     suspend fun eliminarDefinitivo(gastos: List<String>, ingresos: List<String>) = db.withTransaction {
@@ -723,11 +720,10 @@ class MovimientosRepo @Inject constructor(
         val limite = reloj.ahoraMs() - dias * 86_400_000L
         // Los previstos omitidos («este mes no») se guardan 62 días para que no se vuelvan a crear ese mes.
         val limitePrevistos = reloj.ahoraMs() - 62 * 86_400_000L
-        val gastos = db.gastos().volcar().filter { g ->
-            val b = g.deletedAt ?: return@filter false
-            if (g.estado == Estado.PREVISTO) b < limitePrevistos else b < limite
-        }.map { it.id }
-        eliminarDefinitivo(gastos, db.ingresos().borradosAntesDe(limite))
+        fun caducado(borrado: Long?, estado: Estado) = borrado != null && borrado < if (estado == Estado.PREVISTO) limitePrevistos else limite
+        val gastos = db.gastos().volcar().filter { caducado(it.deletedAt, it.estado) }.map { it.id }
+        val ingresos = db.ingresos().volcar().filter { caducado(it.deletedAt, it.estado) }.map { it.id }
+        eliminarDefinitivo(gastos, ingresos)
         db.reembolsos().eliminarBorradosAntesDe(limite)
     }
 
@@ -756,6 +752,7 @@ class MovimientosRepo @Inject constructor(
             c("estado", a.estado, b.estado) { if (it == Estado.PREVISTO) "Previsto" else "Confirmado" }
         }
         if (cambios.isNotEmpty()) db.historial().insertar(cambios)
+        aviso.cambio()
     }
 
     private suspend fun anotarCambiosIngreso(a: IngresoEntity, b: IngresoEntity) {
@@ -770,6 +767,7 @@ class MovimientosRepo @Inject constructor(
             c("notas", a.notas, b.notas)
         }
         if (cambios.isNotEmpty()) db.historial().insertar(cambios)
+        aviso.cambio()
     }
 
     private fun codigo(prefijo: String, max: Int?): String = "$prefijo-${((max ?: 0) + 1).toString().padStart(4, '0')}"

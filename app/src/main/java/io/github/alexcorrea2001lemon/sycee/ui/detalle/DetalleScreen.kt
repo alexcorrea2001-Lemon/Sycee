@@ -173,7 +173,7 @@ fun DetalleScreen(
                         Etiqueta(gasto.codigo, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
                         when {
                             gasto.estado == Estado.PREVISTO -> Etiqueta("Previsto", MaterialTheme.colorScheme.surfaceVariant, c.textoSuave)
-                            e.real < 0 -> Etiqueta("+${formatearEuros(-e.real)} a tu favor", c.ingresoFondo, c.ingreso)
+                            e.real < 0 -> Etiqueta("+${formatearEuros(-e.real, discreto = e.discreto)} a tu favor", c.ingresoFondo, c.ingreso)
                             e.devuelto > 0 && e.real == 0L -> Etiqueta("Devuelto 100 %", c.ingresoFondo, c.ingreso)
                             e.devuelto > 0 -> Etiqueta("Devuelto ${(e.devuelto * 100 / gasto.importe.coerceAtLeast(1))} %", c.avisoFondo, c.aviso)
                         }
@@ -183,7 +183,10 @@ fun DetalleScreen(
 
             item {
                 Tarjeta(fondo = c.heroe) {
-                    Text("Gasto real", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Gasto real", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave, modifier = Modifier.weight(1f))
+                        io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo(c.textoSuave)
+                    }
                     ImporteAnimado(e.real, MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), discreto = e.discreto)
                     val fraccion by animateFloatAsState((e.devuelto.toFloat() / gasto.importe.coerceAtLeast(1)).coerceIn(0f, 1f), label = "devuelto")
                     Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(5.dp))) {
@@ -244,6 +247,7 @@ fun DetalleScreen(
                     Text("Línea de tiempo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     val formato = remember { SimpleDateFormat("d MMM yyyy · HH:mm", io.github.alexcorrea2001lemon.sycee.ui.comun.ES) }
                     val eventos = e.historial.take(30)
+                    val nombres = remember(e.categorias, e.personas) { e.categorias + e.personas }
                     eventos.forEachIndexed { i, h ->
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
                             // Punto y línea que une los cambios, del más nuevo al más antiguo
@@ -257,7 +261,7 @@ fun DetalleScreen(
                                 if (i < eventos.lastIndex) Box(Modifier.width(2.dp).weight(1f).background(c.borde))
                             }
                             Column(Modifier.padding(bottom = Espacio.m)) {
-                                Text(textoHistorial(h.campo, h.antes, h.despues), style = MaterialTheme.typography.bodyMedium)
+                                Text(textoHistorial(h.campo, h.antes, h.despues, nombres, e.discreto), style = MaterialTheme.typography.bodyMedium)
                                 Text("${formato.format(Date(h.fecha))} · desde el ${if (h.origen.name == "ORDENADOR") "ordenador" else "móvil"}", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
                             }
                         }
@@ -291,20 +295,11 @@ fun DetalleScreen(
         DialogoSycee(
             onDismissRequest = { borrandoReembolso = null },
             title = { Text("¿Borrar la devolución ${r.codigo}?") },
-            text = { Text("El gasto real volverá a subir ${formatearEuros(r.importe)}.") },
+            text = { Text("El gasto real volverá a subir ${formatearEuros(r.importe, discreto = e.discreto)}.") },
             confirmButton = { TextButton(onClick = { vm.borrarReembolso(r.id); borrandoReembolso = null }) { Text("Borrar") } },
             dismissButton = { TextButton(onClick = { borrandoReembolso = null }) { Text("Cancelar") } },
         )
     }
-}
-
-internal fun textoHistorial(campo: String, antes: String?, despues: String?): String = when (campo) {
-    "creado" -> "Creado${despues?.let { " ($it)" }.orEmpty()}"
-    "borrado" -> "Borrado"
-    "restaurado" -> "Restaurado"
-    "reembolso" -> "Devolución añadida: ${despues.orEmpty()}"
-    "reembolso borrado" -> "Devolución borrada: ${antes.orEmpty()}"
-    else -> "${campo.replaceFirstChar { it.uppercase() }}: ${antes ?: "—"} → ${despues ?: "—"}"
 }
 
 @Composable

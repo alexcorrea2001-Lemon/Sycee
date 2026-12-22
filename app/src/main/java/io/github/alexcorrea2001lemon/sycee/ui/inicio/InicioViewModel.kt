@@ -1,5 +1,7 @@
 package io.github.alexcorrea2001lemon.sycee.ui.inicio
 
+import io.github.alexcorrea2001lemon.sycee.data.db.IngresoEntity
+import io.github.alexcorrea2001lemon.sycee.data.db.GastoEntity
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +80,7 @@ data class InicioEstado(
 @HiltViewModel
 class InicioViewModel @Inject constructor(
     private val repo: MovimientosRepo,
-    private val ajustesRepo: AjustesRepo,
+    ajustesRepo: AjustesRepo,
     private val reloj: Reloj,
 ) : ViewModel() {
     private val mes = MutableStateFlow(YearMonth.from(reloj.hoy()))
@@ -88,52 +90,59 @@ class InicioViewModel @Inject constructor(
             repo.mes(ym),
             repo.mes(ym.minusMonths(1)),
             repo.periodo(LocalDate.of(ym.year, 1, 1), LocalDate.of(ym.year, 12, 31)),
-        ) { actual, anterior, anio -> Triple(ym, actual, anterior) to anio }
+            // Lo que falta por confirmar, sea del año que sea: lo de diciembre sigue aquí en enero.
+            repo.gastosPrevistos(),
+            repo.ingresosPrevistos(),
+        ) { actual, anterior, anio, pagos, cobros -> Datos(ym, actual, anterior, anio, pagos, cobros) }
     }
+
+    private class Datos(
+        val ym: YearMonth, val actual: DatosPeriodo, val anterior: DatosPeriodo, val anio: DatosPeriodo,
+        val gastosPrevistos: List<GastoEntity>, val ingresosPrevistos: List<IngresoEntity>,
+    )
 
     val estado: StateFlow<InicioEstado> = combine(
         datos, repo.conDevolucion(), repo.personas(), repo.categorias(), ajustesRepo.ajustes,
-    ) { (t, anio), conDev, personas, categorias, ajustes ->
-        val (ym, actual, anterior) = t
-        calcular(ym, actual, anterior, anio, conDev, personas.associate { it.id to it.nombre }, categorias.associate { it.id to it.nombre }, ajustes.modoDiscreto)
+    ) { d, conDev, personas, categorias, ajustes ->
+        calcular(d, conDev, personas.associate { it.id to it.nombre }, categorias.associate { it.id to it.nombre }, ajustes.modoDiscreto)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InicioEstado(mes.value))
 
     private fun calcular(
-        ym: YearMonth,
-        actual: DatosPeriodo,
-        anterior: DatosPeriodo,
-        anio: DatosPeriodo,
+        d: Datos,
         conDev: List<io.github.alexcorrea2001lemon.sycee.data.db.GastoConReembolsos>,
         personas: Map<String, String>,
         categorias: Map<String, String>,
         discreto: Boolean,
     ): InicioEstado {
+        val ym = d.ym
+        val actual = d.actual
+        val anterior = d.anterior
+        val anio = d.anio
         val r = resumen(ym.atDay(1), ym.atEndOfMonth(), actual.movGastos, actual.movReembolsos, actual.movIngresos)
-        val prev = YearMonth.from(ym.minusMonths(1))
+        val prev = ym.minusMonths(1)
         val rAnt = resumen(prev.atDay(1), prev.atEndOfMonth(), anterior.movGastos, anterior.movReembolsos, anterior.movIngresos)
         val hoy = reloj.hoy()
         val ahorrado = resumen(LocalDate.of(ym.year, 1, 1), LocalDate.of(ym.year, 12, 31), anio.movGastos, anio.movReembolsos, anio.movIngresos).balance
 
-        val sueldos = anio.ingresos
-            .filter { it.tipo == TipoIngreso.SUELDO && it.estado == Estado.PREVISTO && it.ingresoFijoId == null }
+        val sueldos = d.ingresosPrevistos
+            .filter { it.tipo == TipoIngreso.SUELDO && it.ingresoFijoId == null }
             .filter { val m = YearMonth.from(it.fecha); m < YearMonth.from(hoy) || (m == YearMonth.from(hoy) && hoy.dayOfMonth >= 27) }
             .map { SueldoPendiente(it.id, it.importe, it.fecha) }
 
         // Pagos mensuales previstos: desde 3 días antes de su fecha.
-        val pagos = anio.gastos.map { it.gasto }
-            .filter { it.estado == Estado.PREVISTO && it.pagoMensualId != null && !it.fecha.isAfter(hoy.plusDays(3)) }
+        val pagos = d.gastosPrevistos
+            .filter { it.pagoMensualId != null && !it.fecha.isAfter(hoy.plusDays(3)) }
             .sortedBy { it.fecha }
             .map { PagoPendiente(it.id, it.concepto, it.importe, it.fecha) }
 
         // Ingresos fijos previstos: desde 3 días antes de su fecha.
-        val cobros = anio.ingresos
-            .filter { it.estado == Estado.PREVISTO && it.ingresoFijoId != null && !it.fecha.isAfter(hoy.plusDays(3)) }
+        val cobros = d.ingresosPrevistos
+            .filter { it.ingresoFijoId != null && !it.fecha.isAfter(hoy.plusDays(3)) }
             .sortedBy { it.fecha }
             .map { CobroPendiente(it.id, it.concepto, it.importe, it.fecha) }
 
-        val deben = teDeben(conDev.map { it.aMov() }, conDev.flatMap { it.reembolsosMov() }) { id ->
-            conDev.firstOrNull { it.gasto.id == id }?.gasto?.personaId
-        }.map { (pid, importe) -> (pid?.let(personas::get) ?: "Sin persona") to importe }.sortedByDescending { it.second }
+        val personaDe = conDev.associate { it.gasto.id to it.gasto.personaId }
+        val deben = teDeben(conDev.map { it.aMov() }, conDev.flatMap { it.reembolsosMov() }) { personaDe[it] }.map { (pid, importe) -> (pid?.let(personas::get) ?: "Sin persona") to importe }.sortedByDescending { it.second }
 
         val confirmados = actual.gastos.filter { it.gasto.estado == Estado.CONFIRMADO }
         val porTienda = confirmados.groupBy { it.gasto.tienda.ifBlank { it.gasto.concepto } }
@@ -192,9 +201,6 @@ class InicioViewModel @Inject constructor(
     val tarjetas: StateFlow<List<TarjetaInicio>> = ajustesRepo.ajustes
         .map { a -> ordenTarjetas(a.tarjetasInicio).filter { it.clave !in a.tarjetasOcultas } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TarjetaInicio.entries.toList())
-    fun mostrarImportes() = viewModelScope.launch { ajustesRepo.mostrarImportesTemporal() }
-    /** El ojo con los importes a la vista: los oculta y el ajuste queda activado. Para verlos hace falta la huella. */
-    fun ocultarImportes() = viewModelScope.launch { ajustesRepo.modoDiscreto(true) }
 
     fun confirmarPago(id: String, importe: Long) = viewModelScope.launch { repo.confirmarPago(id, importe) }
     fun omitirPago(id: String) = viewModelScope.launch { repo.omitirPago(id) }

@@ -12,6 +12,7 @@ import io.github.alexcorrea2001lemon.sycee.data.dbPrueba
 import io.github.alexcorrea2001lemon.sycee.data.repo.GastoInput
 import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.data.repo.falta
+import io.github.alexcorrea2001lemon.sycee.ui.comun.OjoViewModel
 import io.github.alexcorrea2001lemon.sycee.ui.formulario.EventoForm
 import io.github.alexcorrea2001lemon.sycee.ui.formulario.FormularioGastoViewModel
 import io.github.alexcorrea2001lemon.sycee.ui.inicio.InicioViewModel
@@ -93,6 +94,17 @@ class PantallasViewModelTest {
         assertEquals(false, e.vacio)
     }
 
+    @Test fun losPendientesDeDiciembreSiguenEnInicioEnEnero() = runBlocking {
+        repo.guardarPago(io.github.alexcorrea2001lemon.sycee.data.db.PagoMensualEntity("p", "Gimnasio", "Gimnasio", null, 2999, 30, createdAt = 1, updatedAt = 1))
+        repo.asegurarPagosPrevistos(LocalDate.of(2030, 12, 30))
+        repo.asegurarSueldoPrevisto(LocalDate.of(2030, 12, 30), 152075)
+        reloj.fecha = LocalDate.of(2031, 1, 2)
+        val e = withTimeout(5_000) { InicioViewModel(repo, ajustes, reloj).estado.first { !it.cargando } }
+        assertEquals(java.time.YearMonth.of(2031, 1), e.mes)
+        assertEquals(listOf("Gimnasio"), e.pagosPendientes.map { it.concepto })
+        assertEquals(1, e.sueldosPendientes.size)
+    }
+
     @Test fun inicioMesVacio() = runBlocking {
         val vm = InicioViewModel(repo, ajustes, reloj)
         val e = withTimeout(5_000) { vm.estado.first { !it.cargando } }
@@ -106,7 +118,7 @@ class PantallasViewModelTest {
         assertTrue(withTimeout(5_000) { vm.estado.first { !it.cargando } }.discreto)
 
         // Verlos (tras la huella) no apaga el modo discreto: solo los enseña mientras la app sigue abierta.
-        vm.mostrarImportes()
+        OjoViewModel(ajustes).mostrar()
         assertEquals(false, withTimeout(5_000) { vm.estado.first { !it.discreto } }.discreto)
         assertTrue(ajustes.ajustes.first().discretoTemporal)
 
@@ -119,7 +131,7 @@ class PantallasViewModelTest {
     @Test fun elOjoOcultaLosImportesDeFormaFija() = runBlocking {
         val vm = InicioViewModel(repo, ajustes, reloj)
         assertEquals(false, withTimeout(5_000) { vm.estado.first { !it.cargando } }.discreto)
-        vm.ocultarImportes()
+        OjoViewModel(ajustes).ocultar()
         assertTrue(withTimeout(5_000) { vm.estado.first { it.discreto } }.discreto)
         val a = ajustes.ajustes.first()
         assertTrue(a.modoDiscreto)

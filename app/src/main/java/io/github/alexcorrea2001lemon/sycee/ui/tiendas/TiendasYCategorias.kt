@@ -1,5 +1,9 @@
 package io.github.alexcorrea2001lemon.sycee.ui.tiendas
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,10 +34,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import io.github.alexcorrea2001lemon.sycee.ui.comun.DialogoSycee
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -69,7 +71,6 @@ import io.github.alexcorrea2001lemon.sycee.data.db.CategoriaEntity
 import io.github.alexcorrea2001lemon.sycee.data.importar.ExcelAnual
 import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.data.repo.TiendaResumen
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.PantallaAjustes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.EstadoVacio
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
@@ -86,6 +87,9 @@ import javax.inject.Inject
 @HiltViewModel
 class TiendasViewModel @Inject constructor(private val repo: MovimientosRepo) : ViewModel() {
     val tiendas: StateFlow<List<TiendaResumen>?> = repo.tiendas().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** Comparar todos los nombres entre sí cuesta: se hace una vez por cambio y fuera del hilo principal. */
+    val duplicados: StateFlow<List<List<TiendaResumen>>> = repo.tiendas().map(::posiblesDuplicados).flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val categorias: StateFlow<List<CategoriaEntity>?> = repo.categorias().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     suspend fun unir(origen: Collection<String>, destino: String): Int = repo.unirTiendas(origen, destino)
@@ -105,6 +109,7 @@ fun posiblesDuplicados(tiendas: List<TiendaResumen>): List<List<TiendaResumen>> 
 @Composable
 fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (String) -> Unit = {}, alVolver: () -> Unit) {
     val tiendas by vm.tiendas.collectAsStateWithLifecycle()
+    val duplicados by vm.duplicados.collectAsStateWithLifecycle()
     val c = LocalColoresSycee.current
     val alcance = rememberCoroutineScope()
     val haptica = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -124,13 +129,13 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
     androidx.activity.compose.BackHandler(seleccionando) { marcadas = emptySet() }
 
     Box(Modifier.fillMaxSize()) {
-        PantallaAjustes("Tiendas", alVolver) {
+        PantallaAjustes("Tiendas", alVolver, conOjo = true) {
             val lista = tiendas.orEmpty()
             if (tiendas != null && lista.isEmpty()) {
                 Tarjeta { EstadoVacio(Iconos.Bolsa, "Aún no hay tiendas", "Aparecerán aquí cuando apuntes gastos.") }
             } else if (lista.isNotEmpty()) {
                 Text(
-                    "${lista.size} tiendas · ${formatearEuros(lista.sumOf { it.total })} en total",
+                    "${lista.size} tiendas · ${euros(lista.sumOf { it.total })} en total",
                     style = MaterialTheme.typography.bodyMedium.merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")), color = c.textoSuave,
                     modifier = Modifier.padding(start = Espacio.xs),
                 )
@@ -145,7 +150,7 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
                         FilterChip(selected = orden == o, onClick = { orden = o }, label = { Text(o.texto) })
                     }
                 }
-                posiblesDuplicados(lista).forEach { g ->
+                duplicados.forEach { g ->
                     Tarjeta(fondo = c.heroe) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
                             Icon(Iconos.Duplicar, null, tint = MaterialTheme.colorScheme.primary)
@@ -160,7 +165,7 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
                         }
                     }
                 }
-                val vista = filtrarTiendas(lista, busqueda, orden)
+                val vista = remember(lista, busqueda, orden) { filtrarTiendas(lista, busqueda, orden) }
                 if (vista.isEmpty()) {
                     Text("Ninguna tienda coincide con «${busqueda.trim()}».", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave, modifier = Modifier.padding(Espacio.s))
                 } else {
@@ -189,7 +194,7 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
                                         style = MaterialTheme.typography.bodySmall, color = c.textoSuave,
                                     )
                                 }
-                                Text(formatearEuros(t.total), style = MaterialTheme.typography.bodyLarge.merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")), fontWeight = FontWeight.Medium)
+                                Text(euros(t.total), style = MaterialTheme.typography.bodyLarge.merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")), fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -218,7 +223,7 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
                     Column(Modifier.weight(1f)) {
                         Text(if (marcadas.size == 1) "1 marcada" else "${marcadas.size} marcadas", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "${elegidas.sumOf { it.veces }} gastos · ${formatearEuros(elegidas.sumOf { it.total })}",
+                            "${elegidas.sumOf { it.veces }} gastos · ${euros(elegidas.sumOf { it.total })}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -232,7 +237,7 @@ fun TiendasScreen(vm: TiendasViewModel, snackbar: SnackbarHostState, alTienda: (
         val cerrar = { abierta = null }
         PanelSycee(alCerrar = cerrar) {
             CabeceraPanel({ AvatarIniciales(iniciales(t.nombre).take(1), tam = 52.dp) }, t.nombre, t.ultima?.let { "Último gasto: ${io.github.alexcorrea2001lemon.sycee.ui.comun.fechaCorta(it)}" })
-            DatosPanel("Total" to formatearEuros(t.total), "Veces" to t.veces.toString(), "Media" to formatearEuros(if (t.veces > 0) t.total / t.veces else 0))
+            DatosPanel("Total" to euros(t.total), "Veces" to t.veces.toString(), "Media" to euros(if (t.veces > 0) t.total / t.veces else 0))
             HorizontalDivider(color = c.borde)
             AccionPanel(Iconos.Movimientos, "Ver sus gastos", conFlecha = true) { cerrar(); alTienda(t.nombre) }
             AccionPanel(Iconos.Lapiz, "Cambiar nombre") { cerrar(); uniendo = setOf(t.nombre) }

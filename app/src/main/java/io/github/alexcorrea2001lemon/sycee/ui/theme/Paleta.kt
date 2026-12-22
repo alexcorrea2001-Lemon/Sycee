@@ -22,17 +22,6 @@ enum class Acento(val nombre: String, val argb: Long) {
 
     companion object {
         val POR_DEFECTO = VIOLETA
-
-        /** El de la paleta más parecido a un color libre (para llevar un color personalizado al icono). */
-        fun masParecido(argb: Long): Acento {
-            fun c(v: Long, s: Int) = ((v shr s) and 0xFF).toInt()
-            return entries.minBy { a ->
-                val dr = c(a.argb, 16) - c(argb, 16)
-                val dg = c(a.argb, 8) - c(argb, 8)
-                val db = c(a.argb, 0) - c(argb, 0)
-                dr * dr + dg * dg + db * db
-            }
-        }
     }
 }
 
@@ -46,7 +35,7 @@ enum class Tema(val nombre: String, val descripcion: String) {
 enum class ModoAcento { PALETA, PERSONALIZADO, FONDO_PANTALLA }
 
 enum class Logo(val nombre: String) {
-    A("N que sube"),
+    A("Moneda"),
     B("Cartera"),
     C("Crecimiento"),
 }

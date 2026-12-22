@@ -25,6 +25,8 @@ class AvisosTest {
     @Test fun pagosDeHoyYAtrasadosPeroNoLosFuturos() {
         val pagos = listOf(PagoDelDia("a", "Gimnasio", 2999, hoy), PagoDelDia("b", "Móvil", 1000, hoy.minusDays(2)), PagoDelDia("c", "Luz", 5000, hoy.plusDays(1)))
         assertEquals(listOf("pago-a", "pago-b"), avisosPendientes(hoy, false, pagos, emptyList(), emptySet(), pref).map { it.clave })
+        // Uno atrasado no «se paga hoy».
+        assertEquals(listOf("Hoy se paga Gimnasio", "Sin confirmar: Móvil"), avisosPendientes(hoy, false, pagos, emptyList(), emptySet(), pref).map { it.titulo })
     }
 
     @Test fun presupuestoUnaSolaVezPorUmbral() {

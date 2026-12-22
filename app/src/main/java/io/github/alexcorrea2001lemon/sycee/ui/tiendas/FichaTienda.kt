@@ -1,7 +1,8 @@
 package io.github.alexcorrea2001lemon.sycee.ui.tiendas
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.LocalDiscreto
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import io.github.alexcorrea2001lemon.sycee.ui.comun.DialogoSycee
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,7 +30,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alexcorrea2001lemon.sycee.data.db.CategoriaEntity
 import io.github.alexcorrea2001lemon.sycee.data.repo.MovimientosRepo
 import io.github.alexcorrea2001lemon.sycee.data.repo.real
-import io.github.alexcorrea2001lemon.sycee.domain.dinero.formatearEuros
 import io.github.alexcorrea2001lemon.sycee.domain.reloj.Reloj
 import io.github.alexcorrea2001lemon.sycee.ui.ajustes.PantallaAjustes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Avatar
@@ -87,7 +86,7 @@ class FichaTiendaViewModel @Inject constructor(guardado: SavedStateHandle, priva
             etiquetas12 = meses.map { it.month.getDisplayName(java.time.format.TextStyle.NARROW_STANDALONE, io.github.alexcorrea2001lemon.sycee.ui.comun.ES).uppercase() },
             precio12 = io.github.alexcorrea2001lemon.sycee.domain.calculo.precioMedioPorMes(meses, gs.map { YearMonth.from(it.gasto.fecha) to it.real }),
             meses12 = meses,
-            filas = gs.sortedByDescending { it.gasto.fecha }.take(50).map { it.aFila(ps.associate { p -> p.id to p.nombre }, cats.associate { c -> c.id to c.nombre }) },
+            filas = gs.sortedByDescending { it.gasto.fecha }.take(MAXIMO_FILAS).map { it.aFila(ps.associate { p -> p.id to p.nombre }, cats.associate { c -> c.id to c.nombre }) },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -99,6 +98,8 @@ class FichaTiendaViewModel @Inject constructor(guardado: SavedStateHandle, priva
     }
 }
 
+/** Gastos que se listan en la ficha (el total y la media cuentan todos). */
+private const val MAXIMO_FILAS = 50
 private val FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 @Composable
@@ -108,7 +109,7 @@ fun FichaTiendaScreen(vm: FichaTiendaViewModel, alAbrirGasto: (String) -> Unit, 
     val c = LocalColoresSycee.current
     var eligiendo by remember { mutableStateOf(false) }
 
-    PantallaAjustes(f?.nombre ?: vm.nombre, alVolver) {
+    PantallaAjustes(f?.nombre ?: vm.nombre, alVolver, conOjo = true) {
         val ficha = f ?: return@PantallaAjustes
         if (ficha.veces == 0) {
             Tarjeta { EstadoVacio(Iconos.Bolsa, "Sin gastos aquí", "Cuando apuntes gastos en ${vm.nombre} aparecerán en esta ficha.") }
@@ -120,12 +121,12 @@ fun FichaTiendaScreen(vm: FichaTiendaViewModel, alAbrirGasto: (String) -> Unit, 
                 if (cat != null) Avatar(cat.nombre, Color(cat.color).copy(alpha = 0.2f), Color(cat.color), IconosCategoria.de(cat.icono)) else Avatar(ficha.nombre)
                 Column(Modifier.weight(1f)) {
                     Text("Llevas gastado", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
-                    Text(formatearEuros(ficha.total), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(euros(ficha.total), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
             }
             Row(Modifier.padding(top = Espacio.s)) {
                 Dato("Veces", "${ficha.veces}", Modifier.weight(1f))
-                Dato("Media", formatearEuros(ficha.media), Modifier.weight(1f))
+                Dato("Media", euros(ficha.media), Modifier.weight(1f))
                 Dato("Última", ficha.ultima?.let(FECHA::format) ?: "—", Modifier.weight(1f))
             }
         }
@@ -133,7 +134,7 @@ fun FichaTiendaScreen(vm: FichaTiendaViewModel, alAbrirGasto: (String) -> Unit, 
             Text("Últimos 12 meses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             var mesSel by remember { mutableStateOf<Int?>(null) }
             Text(
-                mesSel?.let { i -> "${io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes(ficha.meses12[i])}: ${formatearEuros(ficha.ultimos12[i])}" } ?: "Toca un mes para ver cuánto gastaste",
+                mesSel?.let { i -> "${io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes(ficha.meses12[i])}: ${euros(ficha.ultimos12[i])}" } ?: "Toca un mes para ver cuánto gastaste",
                 style = MaterialTheme.typography.bodySmall, color = if (mesSel == null) c.textoSuave else MaterialTheme.colorScheme.onSurface,
             )
             GraficoBarras(
@@ -157,7 +158,7 @@ fun FichaTiendaScreen(vm: FichaTiendaViewModel, alAbrirGasto: (String) -> Unit, 
                     listOf(io.github.alexcorrea2001lemon.sycee.ui.graficos.SerieLinea(ficha.precio12, MaterialTheme.colorScheme.primary)),
                     listOf(ficha.etiquetas12.first(), ficha.etiquetas12[6], ficha.etiquetas12.last()),
                     "Precio medio de cada compra en ${ficha.nombre}, mes a mes",
-                    ejeY = true, nombres = listOf("Media por compra"),
+                    ejeY = true, discreto = LocalDiscreto.current, nombres = listOf("Media por compra"),
                     etiquetaPunto = { io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes(ficha.meses12[it]) },
                 )
             }
@@ -171,11 +172,11 @@ fun FichaTiendaScreen(vm: FichaTiendaViewModel, alAbrirGasto: (String) -> Unit, 
                 Text("Cambiar en todos", color = MaterialTheme.colorScheme.primary)
             }
         }
-        Text("Sus gastos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(if (ficha.veces > MAXIMO_FILAS) "Sus últimos $MAXIMO_FILAS gastos" else "Sus gastos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Tarjeta(relleno = false) {
             ficha.filas.forEachIndexed { i, fila ->
                 if (i > 0) HorizontalDivider(color = c.borde)
-                FilaMovimiento(fila, false, { alAbrirGasto(fila.id) })
+                FilaMovimiento(fila, LocalDiscreto.current, { alAbrirGasto(fila.id) })
             }
         }
     }

@@ -56,17 +56,22 @@ class TrabajoAvisos @AssistedInject constructor(
         if (!a.notificaciones || !puedeNotificar(context)) return Result.success()
         val hoy = reloj.hoy()
         val ym = YearMonth.from(hoy)
+        // Al empezar el mes puede que aún no hayas abierto la app: lo previsto se crea aquí para que el aviso llegue.
+        repo.asegurarPagosPrevistos(hoy)
+        repo.asegurarIngresosPrevistos(hoy)
+        repo.asegurarSueldoPrevisto(hoy, a.sueldoHabitual)
+        val gastos = db.gastos().volcar()
         val previsto = db.ingresos().volcar().firstOrNull {
             it.deletedAt == null && it.tipo == TipoIngreso.SUELDO && it.estado == Estado.PREVISTO && YearMonth.from(it.fecha) == ym
         }
         val sueldo = previsto != null
-        val pagos = db.gastos().volcar()
+        val pagos = gastos
             .filter { it.deletedAt == null && it.estado == Estado.PREVISTO && it.pagoMensualId != null && YearMonth.from(it.fecha) == ym }
             .map { PagoDelDia(it.id, it.concepto, it.importe, it.fecha) }
         val categorias = db.categorias().volcar().associate { it.id to it.nombre }
         val presupuestos = repo.estadoPresupuestosAhora(ym).map { nombrePresupuesto(it, categorias) to it }
         val hechos = ajustes.avisosHechos()
-        val primero = db.gastos().volcar().filter { it.deletedAt == null }.minOfOrNull { it.fecha }
+        val primero = gastos.filter { it.deletedAt == null }.minOfOrNull { it.fecha }
         val copia = avisoCopia(hoy, sinc.correo() != null, ajustes.ultimaCopiaLocal()?.let(java.time.LocalDate::ofEpochDay), primero)
             ?.takeIf { it.clave !in hechos }
         // Trimestrales y anuales: aviso 3 días antes del cobro.

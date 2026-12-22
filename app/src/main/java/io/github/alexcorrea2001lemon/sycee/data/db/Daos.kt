@@ -44,12 +44,12 @@ interface GastoDao {
     suspend fun tiendasRecientes(): List<String>
     @Query("UPDATE gastos SET deletedAt = :ts, updatedAt = :ts WHERE id = :id") suspend fun marcarBorrado(id: String, ts: Long)
     @Query("UPDATE gastos SET deletedAt = NULL, updatedAt = :ts WHERE id = :id") suspend fun restaurar(id: String, ts: Long)
+    @Query("SELECT * FROM gastos WHERE deletedAt IS NULL AND estado = 'PREVISTO' ORDER BY fecha") fun previstos(): Flow<List<GastoEntity>>
     @Query("SELECT * FROM gastos") suspend fun volcar(): List<GastoEntity>
 
     @Transaction
     @Query("SELECT * FROM gastos WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
     fun borrados(): Flow<List<GastoConReembolsos>>
-    @Query("SELECT id FROM gastos WHERE deletedAt IS NOT NULL AND deletedAt < :limite") suspend fun borradosAntesDe(limite: Long): List<String>
     @Query("DELETE FROM gastos WHERE id IN (:ids)") suspend fun eliminar(ids: List<String>)
     @Query("UPDATE gastos SET categoriaId = NULL, updatedAt = :ts WHERE categoriaId = :categoria") suspend fun quitarCategoria(categoria: String, ts: Long)
 }
@@ -83,9 +83,17 @@ interface IngresoDao {
     @Query("SELECT MAX(CAST(SUBSTR(codigo, 3) AS INTEGER)) FROM ingresos") suspend fun maxCodigo(): Int?
     @Query("UPDATE ingresos SET deletedAt = :ts, updatedAt = :ts WHERE id = :id") suspend fun marcarBorrado(id: String, ts: Long)
     @Query("UPDATE ingresos SET deletedAt = NULL, updatedAt = :ts WHERE id = :id") suspend fun restaurar(id: String, ts: Long)
+    @Query("SELECT * FROM ingresos WHERE deletedAt IS NULL AND estado = 'PREVISTO' ORDER BY fecha") fun previstos(): Flow<List<IngresoEntity>>
+
+    /** Sueldos del periodo, contando el previsto que se haya borrado (para no volver a crearlo). */
+    @Query("SELECT COUNT(*) FROM ingresos WHERE tipo = 'SUELDO' AND fecha BETWEEN :desde AND :hasta AND (deletedAt IS NULL OR estado = 'PREVISTO')")
+    suspend fun contarSueldos(desde: LocalDate, hasta: LocalDate): Int
+
+    /** El sueldo previsto que sale del sueldo habitual (no el de un cobro fijo). */
+    @Query("SELECT * FROM ingresos WHERE tipo = 'SUELDO' AND estado = 'PREVISTO' AND deletedAt IS NULL AND ingresoFijoId IS NULL AND fecha BETWEEN :desde AND :hasta LIMIT 1")
+    suspend fun sueldoPrevisto(desde: LocalDate, hasta: LocalDate): IngresoEntity?
     @Query("SELECT * FROM ingresos") suspend fun volcar(): List<IngresoEntity>
     @Query("SELECT * FROM ingresos WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC") fun borrados(): Flow<List<IngresoEntity>>
-    @Query("SELECT id FROM ingresos WHERE deletedAt IS NOT NULL AND deletedAt < :limite") suspend fun borradosAntesDe(limite: Long): List<String>
     @Query("DELETE FROM ingresos WHERE id IN (:ids)") suspend fun eliminar(ids: List<String>)
 }
 

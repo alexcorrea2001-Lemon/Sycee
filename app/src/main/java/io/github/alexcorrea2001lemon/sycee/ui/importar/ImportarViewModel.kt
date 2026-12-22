@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
 import javax.inject.Inject
 
 sealed interface EstadoImportar {
@@ -109,8 +108,7 @@ class ImportarViewModel @Inject constructor(
         _estado.value = runCatching {
             // Antes de importar: copia en el móvil y, si está conectado, en tu Drive.
             withContext(Dispatchers.IO) {
-                val dir = File(context.filesDir, "copias").apply { mkdirs() }
-                File(dir, "antes_de_importar_excel_${reloj.ahoraMs()}.sycee").writeBytes(copia.exportar(reloj.ahoraMs()))
+                io.github.alexcorrea2001lemon.sycee.data.copia.guardarCopiaPrevia(context.filesDir, "antes_de_importar_excel_${reloj.ahoraMs()}.sycee", copia.exportar(reloj.ahoraMs()))
             }
             withTimeoutOrNull(20_000) { sinc.copiaAhora() }
             val r = importador.importar(v.analisis, v.porOtros)
@@ -119,8 +117,6 @@ class ImportarViewModel @Inject constructor(
             EstadoImportar.Hecho(r, v.analisis.anio)
         }.getOrElse { EstadoImportar.Error("No se pudo importar. No se ha guardado nada.") }
     }
-
-    fun reiniciar() { _estado.value = EstadoImportar.Inicial }
 
     /**
      * Lee el archivo. Si es una hoja de cálculo de Google (no es un archivo de verdad), se pide a Drive como .xlsx.

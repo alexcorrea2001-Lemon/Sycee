@@ -1,5 +1,7 @@
 package io.github.alexcorrea2001lemon.sycee.data.copia
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.room.withTransaction
 import io.github.alexcorrea2001lemon.sycee.data.db.CategoriaEntity
 import io.github.alexcorrea2001lemon.sycee.data.db.GastoEntity
@@ -81,7 +83,7 @@ class CopiaLocal @Inject constructor(private val db: SyceeDb) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** Con [contrasena], la copia sale cifrada (ver [CifradoCopia]). */
-    suspend fun exportar(ahora: Long, contrasena: String? = null): ByteArray {
+    suspend fun exportar(ahora: Long, contrasena: String? = null): ByteArray = withContext(Dispatchers.Default) {
         val c = Copia(
             creada = ahora,
             gastos = db.gastos().volcar().map { it.dto() },
@@ -97,7 +99,7 @@ class CopiaLocal @Inject constructor(private val db: SyceeDb) {
         val salida = ByteArrayOutputStream()
         GZIPOutputStream(salida).use { it.write(json.encodeToString(Copia.serializer(), c).toByteArray(Charsets.UTF_8)) }
         val plano = salida.toByteArray()
-        return if (contrasena.isNullOrEmpty()) plano else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { CifradoCopia.cifrar(plano, contrasena) }
+        if (contrasena.isNullOrEmpty()) plano else CifradoCopia.cifrar(plano, contrasena)
     }
 
     /** Lanza [CopiaCifrada] si hace falta contraseña y no se ha dado; [CopiaInvalida] si es incorrecta o está dañada. */

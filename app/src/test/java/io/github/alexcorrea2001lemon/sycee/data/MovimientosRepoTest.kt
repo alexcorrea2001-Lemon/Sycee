@@ -71,7 +71,7 @@ class MovimientosRepoTest {
 
     @Test fun repetirHoyCopiaConFechaYCodigoNuevos() = runTest {
         val id = repo.guardarGasto(gasto(275, dia = 2).copy(categoriaId = "alimentacion"))
-        val copia = repo.repetirHoy(id)
+        val copia = repo.repetirGasto(id, LocalDate.of(2030, 3, 15))
         val o = db.gastos().obtener(id)!!
         val c = db.gastos().obtener(copia)!!
         assertNotEquals(o.id, c.id)

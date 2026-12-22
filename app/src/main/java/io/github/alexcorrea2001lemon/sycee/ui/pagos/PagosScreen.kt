@@ -1,5 +1,6 @@
 package io.github.alexcorrea2001lemon.sycee.ui.pagos
 
+import io.github.alexcorrea2001lemon.sycee.ui.comun.euros
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
@@ -12,8 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -138,7 +137,7 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
         } }
     }
 
-    PantallaAjustes("Pagos y cobros fijos", alVolver) {
+    PantallaAjustes("Pagos y cobros fijos", alVolver, conOjo = true) {
         val lista = pagos.orEmpty()
         val listaCobros = cobros.orEmpty()
         androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -166,14 +165,14 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
                         val siguiente = activos.minByOrNull { proximo(it) }
                         Tarjeta(fondo = c.heroe) {
                             Text("Te cuestan al año", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
-                            Text(formatearEuros(alAnio), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold)
-                            Text("${formatearEuros(alAnio / 12)} al mes de media", style = MaterialTheme.typography.bodySmall.merge(tnum), color = c.textoSuave)
+                            Text(euros(alAnio), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold)
+                            Text("${euros(alAnio / 12)} al mes de media", style = MaterialTheme.typography.bodySmall.merge(tnum), color = c.textoSuave)
                             if (siguiente != null) {
                                 androidx.compose.material3.Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)) {
                                     Row(Modifier.fillMaxWidth().padding(Espacio.m), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
                                         Icon(Iconos.Calendario, null, tint = MaterialTheme.colorScheme.primary)
                                         Text("Próximo: ${siguiente.concepto}, el ${fecha(proximo(siguiente))}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                                        Text(formatearEuros(siguiente.importe), style = MaterialTheme.typography.bodyMedium.merge(tnum), fontWeight = FontWeight.SemiBold)
+                                        Text(euros(siguiente.importe), style = MaterialTheme.typography.bodyMedium.merge(tnum), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -182,7 +181,7 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
                             lista.forEach { pg ->
                                 FilaFija(
                                     pg.concepto,
-                                    "${formatearEuros(pg.importe)} · ${frecuencia(pg.cadaMeses)} · " + if (pg.activo) fecha(proximo(pg)) else "en pausa",
+                                    "${euros(pg.importe)} · ${frecuencia(pg.cadaMeses)} · " + if (pg.activo) fecha(proximo(pg)) else "en pausa",
                                     pg.activo, alCambiar = { vm.guardar(pg.copy(activo = it)) },
                                 ) { abiertoPago = pg }
                                 HorizontalDivider(color = c.borde)
@@ -204,12 +203,12 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
                         val activos = listaCobros.filter { it.activo }
                         Tarjeta(fondo = c.heroe) {
                             Text("Cobras al mes", style = MaterialTheme.typography.bodyMedium, color = c.textoSuave)
-                            Text(formatearEuros(activos.sumOf { it.importe }, conSigno = true), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold, color = c.ingreso)
+                            Text(euros(activos.sumOf { it.importe }, conSigno = true), style = MaterialTheme.typography.headlineMedium.merge(tnum), fontWeight = FontWeight.Bold, color = c.ingreso)
                             Text(if (activos.size == 1) "1 cobro activo" else "${activos.size} cobros activos", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)
                         }
                         Tarjeta(relleno = false, modifier = Modifier.animateContentSize()) {
                             listaCobros.forEach { f ->
-                                FilaFija(f.concepto, "${formatearEuros(f.importe)} · día ${f.dia}${if (f.activo) "" else " · en pausa"}", f.activo, alCambiar = { vm.guardarCobro(f.copy(activo = it)) }) { abiertoCobro = f }
+                                FilaFija(f.concepto, "${euros(f.importe)} · día ${f.dia}${if (f.activo) "" else " · en pausa"}", f.activo, alCambiar = { vm.guardarCobro(f.copy(activo = it)) }) { abiertoCobro = f }
                                 HorizontalDivider(color = c.borde)
                             }
                             FilaAnadir("Añadir cobro") { creandoCobro = true }
@@ -228,12 +227,12 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
         io.github.alexcorrea2001lemon.sycee.ui.comun.PanelSycee(alCerrar = cerrar) {
             io.github.alexcorrea2001lemon.sycee.ui.comun.CabeceraPanel(
                 { io.github.alexcorrea2001lemon.sycee.ui.comun.AvatarIniciales(pg.concepto.trim().take(1).uppercase().ifEmpty { "?" }, tam = 52.dp) },
-                pg.concepto, "${formatearEuros(pg.importe)} ${frecuencia(pg.cadaMeses)} · día ${pg.dia}",
+                pg.concepto, "${euros(pg.importe)} ${frecuencia(pg.cadaMeses)} · día ${pg.dia}",
             )
             io.github.alexcorrea2001lemon.sycee.ui.comun.DatosPanel(
                 "Próximo" to if (pg.activo) fecha(proximo(pg)) else "En pausa",
-                "Al año" to formatearEuros(io.github.alexcorrea2001lemon.sycee.domain.calculo.costeAnual(pg.importe, pg.cadaMeses)),
-                "Pagado" to formatearEuros(hist.sumOf { it.importe }),
+                "Al año" to euros(io.github.alexcorrea2001lemon.sycee.domain.calculo.costeAnual(pg.importe, pg.cadaMeses)),
+                "Pagado" to euros(hist.sumOf { it.importe }),
             )
             HistorialFijo("Lo que has pagado", hist.map { it.fecha to it.importe }, "Aún no hay pagos confirmados.")
             BotonesFijo(pg.activo, alEditar = { cerrar(); editando = pg }, alPausar = { vm.guardar(pg.copy(activo = !pg.activo)) })
@@ -248,12 +247,12 @@ fun PagosScreen(vm: PagosViewModel, snackbar: androidx.compose.material3.Snackba
         io.github.alexcorrea2001lemon.sycee.ui.comun.PanelSycee(alCerrar = cerrar) {
             io.github.alexcorrea2001lemon.sycee.ui.comun.CabeceraPanel(
                 { io.github.alexcorrea2001lemon.sycee.ui.comun.AvatarIniciales(f.concepto.trim().take(1).uppercase().ifEmpty { "?" }, tam = 52.dp, fondo = c.ingresoFondo, color = c.ingreso) },
-                f.concepto, "${formatearEuros(f.importe)} cada mes · día ${f.dia}",
+                f.concepto, "${euros(f.importe)} cada mes · día ${f.dia}",
             )
             io.github.alexcorrea2001lemon.sycee.ui.comun.DatosPanel(
-                "Al mes" to formatearEuros(f.importe),
-                "Al año" to formatearEuros(f.importe * 12),
-                "Cobrado" to formatearEuros(hist.sumOf { it.importe }),
+                "Al mes" to euros(f.importe),
+                "Al año" to euros(f.importe * 12),
+                "Cobrado" to euros(hist.sumOf { it.importe }),
             )
             HistorialFijo("Lo que has cobrado", hist.map { it.fecha to it.importe }, "Aún no hay cobros confirmados.")
             BotonesFijo(f.activo, alEditar = { cerrar(); editandoCobro = f }, alPausar = { vm.guardarCobro(f.copy(activo = !f.activo)) })
@@ -330,7 +329,7 @@ private fun HistorialFijo(titulo: String, filas: List<Pair<java.time.LocalDate, 
             Row(Modifier.fillMaxWidth().padding(vertical = Espacio.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
                 Icon(Iconos.Check, null, tint = c.ingreso, modifier = Modifier.size(18.dp))
                 Text(io.github.alexcorrea2001lemon.sycee.ui.comun.fechaCorta(f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(formatearEuros(importe), style = MaterialTheme.typography.bodyMedium.merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")))
+                Text(euros(importe), style = MaterialTheme.typography.bodyMedium.merge(androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")))
             }
         }
         if (filas.size > 8) Text("y ${filas.size - 8} más", style = MaterialTheme.typography.bodySmall, color = c.textoSuave)

@@ -77,6 +77,11 @@ fun NotificacionesScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
     }
 }
 
+/** Ocultar los importes es inmediato; dejar de ocultarlos pide la huella o el PIN, igual que el ojo. */
+internal fun cambiarDiscreto(ctx: android.content.Context, vm: AjustesViewModel, ocultar: Boolean) {
+    if (ocultar) vm.discreto(true) else Bloqueo.siEresTu(ctx, "Mostrar los importes") { vm.discreto(false) }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SeguridadScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
@@ -101,7 +106,7 @@ fun SeguridadScreen(vm: AjustesViewModel, alVolver: () -> Unit) {
                 }
             }
             HorizontalDivider(color = LocalColoresSycee.current.borde)
-            OpcionInterruptor(Iconos.OjoTachado, "Modo discreto", "Oculta los importes con ••••", a.modoDiscreto, vm::discreto)
+            OpcionInterruptor(Iconos.OjoTachado, "Modo discreto", "Oculta los importes con ••••", a.modoDiscreto) { cambiarDiscreto(ctx, vm, it) }
         }
         error?.let { Column { Text(it, color = LocalColoresSycee.current.aviso, style = MaterialTheme.typography.bodyMedium) } }
         AnimatedVisibility(a.bloqueo) {

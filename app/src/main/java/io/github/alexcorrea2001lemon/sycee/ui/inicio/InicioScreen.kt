@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.VerticalDivider
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,7 +49,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.clickable
-import io.github.alexcorrea2001lemon.sycee.ui.bloqueo.actividad
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -67,7 +63,6 @@ import io.github.alexcorrea2001lemon.sycee.ui.comun.FilaMovimiento
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Iconos
 import io.github.alexcorrea2001lemon.sycee.ui.comun.ImporteAnimado
 import io.github.alexcorrea2001lemon.sycee.ui.comun.Tarjeta
-import io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMes
 import io.github.alexcorrea2001lemon.sycee.ui.comun.nombreMesMinuscula
 import io.github.alexcorrea2001lemon.sycee.ui.nav.compartido
 import io.github.alexcorrea2001lemon.sycee.ui.theme.Espacio
@@ -80,7 +75,6 @@ fun InicioScreen(
     alAbrirGasto: (String) -> Unit,
     alAbrirIngreso: (String) -> Unit,
     alVerTodos: () -> Unit,
-    alBuscar: () -> Unit,
     alAjustes: () -> Unit,
     alAnadirGasto: () -> Unit,
     relleno: PaddingValues,
@@ -119,25 +113,12 @@ fun InicioScreen(
         horizontalArrangement = Arrangement.spacedBy(Espacio.l),
     ) {
         item(span = todaLaFila) {
-            Cabecera(e, vm::mesAnterior, vm::mesSiguiente, { eligiendoMes = true }, alBuscar, alAjustes, vm::irAHoy) {
+            Cabecera(e, vm::mesAnterior, vm::mesSiguiente, { eligiendoMes = true }, alAjustes, vm::irAHoy) {
                 io.github.alexcorrea2001lemon.sycee.ui.drive.IconoEstadoDrive(alDrive)
             }
         }
         item {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            TarjetaBalance(
-                e, vm::ocultarImportes,
-                alRevelar = {
-                    // Ver los importes (mantener pulsado o tocar el ojo) pide la huella o el PIN y dura hasta salir de la app.
-                    val act = ctx.actividad()
-                    if (act == null || !io.github.alexcorrea2001lemon.sycee.ui.bloqueo.Bloqueo.disponible(ctx)) {
-                        // Sin ningún bloqueo en el móvil no hay nada que pedir: se ven directamente.
-                        haptica(); vm.mostrarImportes()
-                    } else {
-                        io.github.alexcorrea2001lemon.sycee.ui.bloqueo.Bloqueo.pedir(act, "Mostrar los importes", alConseguir = { haptica(); vm.mostrarImportes() }, alFallar = {})
-                    }
-                },
-            ) { alEstadisticas(io.github.alexcorrea2001lemon.sycee.ui.estadisticas.PestanaEst.MES, e.mes) }
+            TarjetaBalance(e) { alEstadisticas(io.github.alexcorrea2001lemon.sycee.ui.estadisticas.PestanaEst.MES, e.mes) }
         }
         if (e.vacio && !e.cargando) {
             item(span = todaLaFila) {
@@ -162,7 +143,7 @@ fun InicioScreen(
             TarjetaInicio.PRESUPUESTOS to {
             if (presupuestos.isNotEmpty()) {
                 item("presupuestos") {
-                    Tarjeta(modifier = Modifier.animateItem().clickable(onClick = alPresupuestos)) {
+                    Tarjeta(modifier = Modifier.animateItem().clip(MaterialTheme.shapes.medium).clickable(onClick = alPresupuestos)) {
                         Text("Presupuestos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         presupuestos.forEach { (nombre, p) ->
                             io.github.alexcorrea2001lemon.sycee.ui.presupuestos.BarraPresupuesto(p, nombre, e.discreto)
@@ -292,7 +273,7 @@ fun InicioScreen(
 }
 
 @Composable
-private fun Cabecera(e: InicioEstado, anterior: () -> Unit, siguiente: () -> Unit, hoy: () -> Unit, buscar: () -> Unit, ajustes: () -> Unit, irAHoy: () -> Unit, estadoDrive: @Composable () -> Unit) {
+private fun Cabecera(e: InicioEstado, anterior: () -> Unit, siguiente: () -> Unit, hoy: () -> Unit, ajustes: () -> Unit, irAHoy: () -> Unit, estadoDrive: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = Espacio.s), verticalAlignment = Alignment.CenterVertically) {
         // El mes ocupa el espacio que sobra: los iconos de la derecha siempre tienen el mismo tamaño.
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +293,8 @@ private fun Cabecera(e: InicioEstado, anterior: () -> Unit, siguiente: () -> Uni
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun TarjetaBalance(e: InicioEstado, alOcultar: () -> Unit, alRevelar: () -> Unit, alPulsar: () -> Unit) {
+private fun TarjetaBalance(e: InicioEstado, alPulsar: () -> Unit) {
+    val alternar = io.github.alexcorrea2001lemon.sycee.ui.comun.rememberAlternarImportes()
     val c = LocalColoresSycee.current
     val esquema = MaterialTheme.colorScheme
     val fondo = esquema.surfaceContainer
@@ -322,7 +304,7 @@ private fun TarjetaBalance(e: InicioEstado, alOcultar: () -> Unit, alRevelar: ()
     Tarjeta(
         Modifier.clip(MaterialTheme.shapes.medium).combinedClickable(
             onClick = alPulsar,
-            onLongClick = if (e.discreto) alRevelar else null,
+            onLongClick = if (e.discreto) alternar else null,
             onLongClickLabel = if (e.discreto) "Mostrar los importes con tu huella" else null,
         ),
         fondo = fondo,
@@ -354,9 +336,7 @@ private fun TarjetaBalance(e: InicioEstado, alOcultar: () -> Unit, alRevelar: ()
                         style = MaterialTheme.typography.bodyMedium, color = tituloCabecera, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = if (e.discreto) alRevelar else alOcultar) {
-                    Icon(if (e.discreto) Iconos.OjoTachado else Iconos.Ojo, if (e.discreto) "Mostrar importes" else "Ocultar importes", tint = tituloCabecera)
-                }
+                io.github.alexcorrea2001lemon.sycee.ui.comun.BotonOjo(tituloCabecera)
             }
             ImporteAnimado(
                 e.resumen.balance,
